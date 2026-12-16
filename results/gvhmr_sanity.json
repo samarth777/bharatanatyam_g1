@@ -1,0 +1,53 @@
+{
+  "video": "/u/samarth0710/bharatanatyam_g1/work/input_cfr.mp4",
+  "num_frames": 930,
+  "fps": 30.0,
+  "duration_s": 31.0,
+  "shapes": {
+    "body_pose": [
+      930,
+      63
+    ],
+    "betas": [
+      930,
+      10
+    ],
+    "global_orient": [
+      930,
+      3
+    ],
+    "transl": [
+      930,
+      3
+    ]
+  },
+  "nan_inf_counts": {
+    "body_pose": 0,
+    "betas": 0,
+    "global_orient": 0,
+    "transl": 0
+  },
+  "pelvis_height_y_min_m": 0.6169,
+  "pelvis_height_y_max_m": 1.05,
+  "pelvis_height_y_mean_m": 0.9194,
+  "left_foot_height_std_m": 0.0726,
+  "right_foot_height_std_m": 0.0577,
+  "min_foot_height_y_m": 0.0038,
+  "pelvis_speed_max_m_s": 1.3509,
+  "pelvis_speed_p99_m_s": 1.0212,
+  "body_pose_vel_max_rad_s": 26.8961,
+  "body_pose_vel_p99_rad_s": 19.9187,
+  "betas_frame0": [
+    -1.0344,
+    -0.5387,
+    -0.5958,
+    0.0064,
+    0.2446,
+    -0.0612,
+    -0.1931,
+    0.3841,
+    -0.2473,
+    0.3706
+  ],
+  "inference_time_s": 1.41
+}

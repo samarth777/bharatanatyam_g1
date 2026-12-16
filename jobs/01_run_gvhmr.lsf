@@ -1,0 +1,28 @@
+#!/bin/bash
+#BSUB -J run_gvhmr
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=32]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/01_run_gvhmr.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/01_run_gvhmr.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+source "$WORK_DIR/venvs/gvhmr/bin/activate"
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Running GVHMR headless on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+python "$WORK_DIR/scripts/run_gvhmr_headless.py" \
+  --video "$WORK_DIR/work/input_cfr.mp4" \
+  --output_root "$WORK_DIR/work/gvhmr_out" \
+  --save_pt "$WORK_DIR/work/gvhmr_results.pt" \
+  --sanity_json "$WORK_DIR/work/gvhmr_sanity.json" \
+  --fps 30.0 \
+  --static_cam
+
+echo "[$(date -u +%FT%TZ)] GVHMR complete."

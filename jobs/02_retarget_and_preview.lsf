@@ -1,0 +1,89 @@
+#!/bin/bash
+#BSUB -J retarget_preview
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=32]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/02_retarget_and_preview.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/02_retarget_and_preview.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+source "$WORK_DIR/venvs/gmr/bin/activate"
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Phase 2: Headless GMR retargeting, postprocessing & EGL preview on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+# 1. Headless GMR retargeting (GVHMR -> G1 29-DoF at 30 Hz)
+python "$WORK_DIR/scripts/retarget_gvhmr_headless.py" \
+  --gvhmr_pt "$WORK_DIR/work/gvhmr_results.pt" \
+  --smplx_dir "$WORK_DIR/assets/body_models" \
+  --out_npz "$WORK_DIR/work/g1_retarget_raw.npz" \
+  --fps 30.0
+
+# 2. Bharatanatyam-aware postprocessing -> 30 Hz NablaMimic CSV + 50 Hz NPZ + audit JSON
+python "$WORK_DIR/scripts/postprocess_bharatanatyam_g1.py" \
+  --raw_npz "$WORK_DIR/work/g1_retarget_raw.npz" \
+  --menagerie_xml "$MENAGERIE_DIR/unitree_g1/scene_mjx.xml" \
+  --out_csv "$WORK_DIR/data/bharatanatyam_g1/bharatanatyam_alarippu.csv" \
+  --out_50hz_npz "$WORK_DIR/work/bharatanatyam_g1_50hz.npz" \
+  --out_audit_json "$WORK_DIR/work/retarget_audit.json" \
+  --ramp_sec 1.0 \
+  --limit_margin 0.02
+
+# 3. Verify NablaMimic's own load_lafan1() loads our CSV cleanly and matches 50 Hz frame count
+"$WORK_DIR/venvs/nablamimic/bin/python" - <<'PY'
+import os, mujoco, numpy as np
+from nablapo.tasks.tracking import motion
+from nablapo.tasks.tracking.env import BODIES
+from nablapo.tasks.tracking.task import scene_path
+
+ref_m = mujoco.MjModel.from_xml_path(str(scene_path()))
+data_dir = os.path.join(os.environ["WORK_DIR"], "data", "bharatanatyam_g1")
+names = motion.clip_names(data_dir)
+lib = motion.load_lafan1(data_dir, names, ref_m, BODIES, fps_out=50.0)
+print(f"[NablaMimic Verify] clips={lib.names}, frames={len(lib.qpos)}, fps={lib.fps}, qpos={lib.qpos.shape}, body_pos={lib.body_pos.shape}")
+assert not np.isnan(lib.qpos).any() and not np.isnan(lib.qvel).any()
+# Check yaw of frame 50 (dance start) so we know which direction the robot faces!
+w, x, y, z = lib.qpos[50, 3:7]
+yaw_deg = float(np.degrees(np.arctan2(2*(w*z + x*y), 1 - 2*(y*y + z*z))))
+print(f"[NablaMimic Verify] Frame 50 (dance start) root_pos={lib.qpos[50, :3].round(3)}, yaw={yaw_deg:.1f} deg")
+PY
+
+# 4. Render 50fps headless EGL kinematic preview (auto-oriented front-3/4 camera based on robot heading!)
+PYTHONPATH="$WORK_DIR" python - <<'PY'
+import os, numpy as np
+from scripts.render_kinematic_preview import render_qpos_video
+
+work = os.environ["WORK_DIR"]
+z = np.load(f"{work}/work/bharatanatyam_g1_50hz.npz")
+qpos = z["qpos"]
+fps = float(z["fps"])
+# Compute median robot heading yaw so the camera always looks at the robot's FRONT-3/4!
+quats = qpos[50:, 3:7]
+yaws = np.arctan2(2*(quats[:,0]*quats[:,3] + quats[:,1]*quats[:,2]),
+                  1 - 2*(quats[:,2]**2 + quats[:,3]**2))
+med_yaw_deg = float(np.degrees(np.median(yaws)))
+# In MuJoCo camera spherical coords, azimuth=yaw_deg looks FROM behind robot toward +heading,
+# so azimuth = yaw_deg + 180 looks straight at the robot's front; yaw_deg + 162 is front-3/4!
+cam_az = (med_yaw_deg + 162.0) % 360.0
+print(f"[Render] Median dancer yaw={med_yaw_deg:.1f} deg -> front-3/4 camera azimuth={cam_az:.1f} deg")
+
+render_qpos_video(
+    xml_path=f"{os.environ['MENAGERIE_DIR']}/unitree_g1/scene_mjx.xml",
+    qpos_seq=qpos,
+    out_mp4=f"{work}/outputs/01_kinematic_preview_raw.mp4",
+    fps=fps,
+    width=960,
+    height=1080,
+    azimuth=cam_az,
+    elevation=-10.0,
+    distance=2.65,
+    lookat_z=0.78,
+)
+PY
+
+echo "[$(date -u +%FT%TZ)] Phase 2 GPU job complete."

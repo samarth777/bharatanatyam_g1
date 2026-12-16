@@ -1,0 +1,69 @@
+#!/bin/bash
+#BSUB -J verify_nablamimic
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:20
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/00_verify_nablamimic.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/00_verify_nablamimic.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+source "$WORK_DIR/venvs/nablamimic/bin/activate"
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Verifying NablaMimic & compiling NablaEngine CUDA on $(hostname)"
+nvidia-smi --query-gpu=name,compute_cap,memory.total,driver_version --format=csv
+
+python - <<'PY'
+import os, pathlib
+import jax
+import warp as wp
+import mujoco
+import nablaengine
+import nablapo
+from nablapo.tasks.g1 import model as g1, robot as g1_robot
+from nablapo.tasks.tracking.task import scene_path
+from nablapo.physics import engine as np_engine
+
+print("JAX:", jax.__version__, jax.devices())
+assert any(d.platform == "gpu" for d in jax.devices())
+
+wp.init()
+print("Warp:", wp.__version__, wp.get_cuda_devices())
+
+m, kp = g1.build_model(scene_path())
+d = mujoco.MjData(m)
+mujoco.mj_forward(m, d)
+jnames = g1.joint_names(m)
+q0 = g1.default_pose(m)
+print(f"mjlab G1 built: nq={m.nq}, nv={m.nv}, nu={m.nu}, nbody={m.nbody}, ngeom={m.ngeom}")
+print("29-DoF joint order:", jnames)
+print("Default pose q0:", [round(float(x), 4) for x in q0])
+assert len(jnames) == 29
+
+# Print joint limits
+for i, jn in enumerate(jnames):
+    jid = m.joint(jn).id
+    lo, hi = float(m.jnt_range[jid, 0]), float(m.jnt_range[jid, 1])
+    print(f"  [{i:2d}] {jn:30s} range=[{lo:+.4f}, {hi:+.4f}]  q0={q0[i]:+.4f}")
+
+# Offscreen EGL render test
+renderer = mujoco.Renderer(m, height=480, width=640)
+renderer.update_scene(d)
+rgb = renderer.render()
+renderer.close()
+print("Offscreen EGL render OK:", rgb.shape, rgb.dtype, "mean:", float(rgb.mean()))
+
+# Trigger NablaEngine CUDA library build for H100 (sm_90)
+foot_pairs = [i for i in range(m.npair) if "_foot" in m.pair(i).name and m.pair(i).name.endswith("_floor")]
+torso_id = m.body("torso_link").id
+print("foot_pairs:", foot_pairs, "torso_id:", torso_id)
+print("Compiling NablaEngine CUDA library (engine='tree')...")
+phys = np_engine.make(m, (16,), foot_pairs, torso_id, engine="tree")
+print("NablaEngine built & ready:", np_engine.info(phys[16]))
+PY
+
+echo "[$(date -u +%FT%TZ)] ALL NABLAMIMIC CHECKS PASSED!"

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "NatyaMimic: End-to-End Bharatanatyam Humanoid Dance Pipeline with NablaMimic on Unitree G1"
+message: "If you use this pipeline, configs, or biomechanical audit tools, please cite this repository along with NablaMimic, GVHMR, and GMR."
+type: software
+authors:
+  - name: "Samarth"
+license: MIT
+date-released: "2026-12-16"
+keywords:
+  - humanoid-robotics
+  - bharatanatyam
+  - motion-tracking
+  - unitree-g1
+  - nablamimic
+  - differentiable-physics
+  - reinforcement-learning

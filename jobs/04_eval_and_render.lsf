@@ -1,0 +1,35 @@
+#!/bin/bash
+#BSUB -J eval_render
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/04_eval_and_render.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/04_eval_and_render.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Phase 4: Deterministic 3-seed eval, rhythm audit & 1080p EGL render on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+# 1. Evaluate all 3 seeds deterministically on MuJoCo Warp (lafan1_nominal_origin),
+#    extract foot-contact forces, export winning policy, and render 1080p 50fps EGL videos.
+"$WORK_DIR/venvs/nablamimic/bin/python" "$WORK_DIR/scripts/eval_and_render_policy.py" \
+  --runs "$WORK_DIR/runs/bharatanatyam_s0" "$WORK_DIR/runs/bharatanatyam_s1" "$WORK_DIR/runs/bharatanatyam_s2" \
+  --protocol lafan1_nominal_origin \
+  --out_metrics_json "$WORK_DIR/outputs/eval_metrics.json" \
+  --out_video_raw "$WORK_DIR/outputs/02_policy_sim_raw.mp4" \
+  --out_kin_video_1080p "$WORK_DIR/work/02_kinematic_ref_1080p.mp4" \
+  --out_best_rollout_npz "$WORK_DIR/work/best_seed_rollout.npz" \
+  --out_winning_policy_dir "$WORK_DIR/outputs/winning_policy"
+
+# 2. Run librosa percussive onset vs simulated foot-contact force rhythm audit
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/rhythm_audit.py" \
+  --audio_wav "$WORK_DIR/work/audio_padded.wav" \
+  --metrics_json "$WORK_DIR/outputs/eval_metrics.json"
+
+echo "[$(date -u +%FT%TZ)] Phase 4 GPU evaluation & rendering complete."

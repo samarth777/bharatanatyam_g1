@@ -1,0 +1,68 @@
+#!/bin/bash
+#BSUB -J build_nablamimic
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:45
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/00_build_nablamimic.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/00_build_nablamimic.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Building NablaMimic env on $(hostname)"
+nvidia-smi --query-gpu=name,compute_cap,memory.total,driver_version --format=csv
+nvcc --version
+g++ --version | head -n 1
+
+export PYTHON="$PYTHON312"
+bash "$WORK_DIR/repos/NablaMimic/scripts/setup_env.sh" "$WORK_DIR/venvs/nablamimic"
+
+source "$WORK_DIR/venvs/nablamimic/bin/activate"
+
+echo "=== VERIFY IMPORTS, GPU, EGL & TRIGGER NABLAENGINE CUDA BUILD ==="
+python - <<'PY'
+import os, inspect, pathlib
+import jax
+import warp as wp
+import mujoco
+import nablaengine
+import nablapo
+
+print("JAX version:", jax.__version__)
+print("JAX devices:", jax.devices())
+assert any(d.platform == "gpu" for d in jax.devices()), "No GPU visible to JAX!"
+
+wp.init()
+print("Warp version:", wp.__version__, "CUDA devices:", wp.get_cuda_devices())
+print("MuJoCo version:", mujoco.__version__)
+print("NablaEngine:", nablaengine.__file__)
+print("NablaPO:", nablapo.__file__)
+
+# Trigger NablaEngine CUDA library build on this H100 (sm_90)
+g1_xml = pathlib.Path(os.environ["MENAGERIE_DIR"]) / "unitree_g1" / "scene_mjx.xml"
+assert g1_xml.exists(), f"Missing {g1_xml}"
+m = mujoco.MjModel.from_xml_path(str(g1_xml))
+d = mujoco.MjData(m)
+mujoco.mj_forward(m, d)
+print(f"Menagerie G1 loaded: nq={m.nq}, nv={m.nv}, nu={m.nu}, nbody={m.nbody}, ngeom={m.ngeom}")
+
+# Test offscreen EGL rendering
+renderer = mujoco.Renderer(m, height=480, width=640)
+renderer.update_scene(d)
+rgb = renderer.render()
+renderer.close()
+print("Offscreen EGL render OK:", rgb.shape, rgb.dtype, "mean:", float(rgb.mean()))
+
+# Trigger NablaEngine compilation via nablapo tracking robot/physics helper or nablaengine directly
+print("nablapo contents:", sorted(p.name for p in pathlib.Path(nablapo.__file__).parent.iterdir()))
+print("nablaengine contents:", sorted(p.name for p in pathlib.Path(nablaengine.__file__).parent.iterdir()))
+PY
+
+# Clear pip cache to conserve GPFS quota
+rm -rf "$PIP_CACHE_DIR"/*
+
+echo "[$(date -u +%FT%TZ)] NablaMimic build & verification complete."

@@ -1,0 +1,49 @@
+#!/bin/bash
+#BSUB -J build_gvhmr_gmr
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:45
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/00_build_gvhmr_gmr.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/00_build_gvhmr_gmr.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Building GVHMR (py3.10) and GMR (py3.12) envs on $(hostname)"
+nvidia-smi --query-gpu=name,compute_cap,memory.total --format=csv
+
+# 1. GVHMR venv (Python 3.10)
+if [[ ! -x "$WORK_DIR/venvs/gvhmr/bin/python" ]]; then
+    "$PYTHON310" -m venv "$WORK_DIR/venvs/gvhmr"
+fi
+GPY="$WORK_DIR/venvs/gvhmr/bin/python"
+"$GPY" -m pip install -q --upgrade pip setuptools wheel
+# Install cython/numpy first since chumpy / cython_bbox need build deps
+"$GPY" -m pip install -q "numpy==1.23.5" "cython<3"
+"$GPY" -m pip install -q --no-build-isolation -r "$WORK_DIR/repos/GVHMR/requirements.txt" || \
+    "$GPY" -m pip install -q -r "$WORK_DIR/repos/GVHMR/requirements.txt"
+"$GPY" -m pip install -q --no-deps -e "$WORK_DIR/repos/GVHMR"
+
+echo "=== VERIFY GVHMR ==="
+"$GPY" -c "import torch, pytorch3d, ultralytics, smplx, hmr4d; print('GVHMR OK:', torch.__version__, 'CUDA:', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+
+# 2. GMR venv (Python 3.12)
+if [[ ! -x "$WORK_DIR/venvs/gmr/bin/python" ]]; then
+    "$PYTHON312" -m venv "$WORK_DIR/venvs/gmr"
+fi
+RPY="$WORK_DIR/venvs/gmr/bin/python"
+"$RPY" -m pip install -q --upgrade pip setuptools wheel
+"$RPY" -m pip install -q -e "$WORK_DIR/repos/GMR"
+"$RPY" -m pip install -q librosa soundfile matplotlib
+
+echo "=== VERIFY GMR ==="
+"$RPY" -c "import mujoco, mink, smplx, scipy, librosa, general_motion_retargeting; print('GMR OK: mujoco', mujoco.__version__)"
+
+# Clear pip cache to conserve GPFS quota
+rm -rf "$PIP_CACHE_DIR"/*
+
+echo "[$(date -u +%FT%TZ)] GVHMR & GMR builds complete."

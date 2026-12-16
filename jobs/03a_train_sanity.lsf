@@ -1,0 +1,29 @@
+#!/bin/bash
+#BSUB -J train_sanity
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/03a_train_sanity.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/03a_train_sanity.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+source "$WORK_DIR/venvs/nablamimic/bin/activate"
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Phase 3 Stage A: NablaMimic sanity training on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+rm -rf "$WORK_DIR/runs/bharatanatyam_sanity"
+
+nablapo-train "$WORK_DIR/configs/bharatanatyam_tracking.toml" \
+  --out "$WORK_DIR/runs/bharatanatyam_sanity" \
+  --set run.seed=0 run.hours=0.14 run.updates=4000 run.ckpt_every=250
+
+echo "[$(date -u +%FT%TZ)] Running deterministic evaluation (lafan1_nominal_origin) on sanity run..."
+nablapo-eval "$WORK_DIR/runs/bharatanatyam_sanity" --protocol lafan1_nominal_origin
+
+echo "[$(date -u +%FT%TZ)] Stage A sanity run complete."

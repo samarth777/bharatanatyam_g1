@@ -1,0 +1,30 @@
+# Virtual environments, caches, temporary files
+venvs/
+.cache/
+tmp/
+tools/
+
+# Third-party cloned repositories (fetched by Phase 0)
+repos/
+
+# Large / license-gated assets (SMPL-X, GVHMR weights, Menagerie)
+assets/
+
+# Raw input videos and intermediate working files
+input/
+work/
+
+# Training runs, checkpoints, and cluster logs
+runs/
+logs/
+
+# Large rendered videos and binary policy weights (keep JSON metrics!)
+outputs/*.mp4
+outputs/winning_policy/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store

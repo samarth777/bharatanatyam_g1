@@ -1,0 +1,24 @@
+# Bharatanatyam Tisra Alarippu (Unitree G1 29-DoF) tracking config
+# Based on nablapo's current default LAFAN1 recipe (v2 + continuation starts + origin ref velocity)
+base = "nablapo:lafan1_tracking.toml"
+
+[task]
+data_dir = "/u/samarth0710/bharatanatyam_g1/data/bharatanatyam_g1"
+clips = ["all"]
+ref_vel_point = "origin"
+
+[learner.schedule]
+decay_start = 1000
+decay_steps = 4000
+drop = [4000.0, 0.05]
+
+[run]
+updates = 5000
+hours = 0.45
+ckpt_every = 500
+full_ckpt_every = 2500
+log_every = 25
+
+[eval]
+protocol = "lafan1_nominal_origin"
+extra_protocols = ["lafan1_nominal_v1"]
