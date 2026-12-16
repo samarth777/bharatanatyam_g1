@@ -1,5 +1,7 @@
 # NatyaMimic: End-to-End Bharatanatyam Humanoid Dance on Unitree G1
 
+**Project Website:** [https://samarth777.github.io/bharatanatyam_g1/](https://samarth777.github.io/bharatanatyam_g1/)
+
 An end-to-end monocular-video-to-physics-policy pipeline that teaches a simulated **29-DoF Unitree G1 humanoid robot** to perform classical Indian **Bharatanatyam** (*Tisra Alarippu* pure-*nritta* finale) with exact audio-visual beat alignment using **GVHMR**, **GMR**, and **NablaMimic** (`NablaEngine` differentiable physics + MuJoCo Warp) on an **IBM Spectrum LSF NVIDIA H100 80GB** cluster.
 
 ---

@@ -1,0 +1,795 @@
+{
+  "protocol": "lafan1_nominal_origin",
+  "clip": "bharatanatyam_alarippu",
+  "num_frames_50hz": 1599,
+  "duration_s": 31.98,
+  "best_seed": 2,
+  "best_summary": {
+    "seed": 2,
+    "run_dir": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s2",
+    "gpu_model": "NVIDIA H100 80GB HBM3",
+    "train_wall_clock_s": 1272.0,
+    "train_wall_clock_min": 21.2,
+    "final_update": 5000,
+    "best_checkpoint": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s2/ckpt/actor_005000.npz",
+    "best_checkpoint_update": 5000,
+    "completed_full_clip": true,
+    "fall_count": 0,
+    "alive_frac": 1.0,
+    "normalized_return": 0.96376,
+    "mean_joint_error_rad": 0.0449,
+    "max_joint_error_rad": 0.8376,
+    "mean_root_pos_error_cm": 3.18,
+    "final_root_drift_cm": 6.18,
+    "final_root_xy_drift_cm": 4.1,
+    "mean_body_mpjpe_cm": 3.67,
+    "mean_body_rel_mpjpe_cm": 1.34,
+    "cpu_vs_warp_root_err_cm": 103.321,
+    "reward_terms_alive": {
+      "body_pos": 0.9917,
+      "body_ori": 0.9665,
+      "body_lin_vel": 0.9566,
+      "body_ang_vel": 0.9657,
+      "root_pos": 0.9868,
+      "root_ori": 0.996,
+      "action_rate": -0.5314,
+      "joint_limit": -0.0
+    },
+    "per_body_mpjpe_cm": {
+      "pelvis": 3.18,
+      "left_hip_roll_link": 3.35,
+      "left_knee_link": 3.94,
+      "left_ankle_roll_link": 5.65,
+      "right_hip_roll_link": 3.12,
+      "right_knee_link": 3.47,
+      "right_ankle_roll_link": 4.56,
+      "torso_link": 3.17,
+      "left_shoulder_roll_link": 3.35,
+      "left_elbow_link": 3.63,
+      "left_wrist_yaw_link": 3.69,
+      "right_shoulder_roll_link": 3.3,
+      "right_elbow_link": 3.37,
+      "right_wrist_yaw_link": 3.54
+    },
+    "top_error_joints": [
+      {
+        "joint": "left_ankle_pitch_joint",
+        "mean_err_rad": 0.1138,
+        "max_err_rad": 0.4492
+      },
+      {
+        "joint": "left_wrist_pitch_joint",
+        "mean_err_rad": 0.0781,
+        "max_err_rad": 0.2227
+      },
+      {
+        "joint": "right_wrist_yaw_joint",
+        "mean_err_rad": 0.0758,
+        "max_err_rad": 0.3121
+      },
+      {
+        "joint": "left_wrist_yaw_joint",
+        "mean_err_rad": 0.0747,
+        "max_err_rad": 0.3889
+      },
+      {
+        "joint": "left_elbow_joint",
+        "mean_err_rad": 0.0661,
+        "max_err_rad": 0.2323
+      },
+      {
+        "joint": "left_knee_joint",
+        "mean_err_rad": 0.0638,
+        "max_err_rad": 0.8376
+      },
+      {
+        "joint": "right_ankle_pitch_joint",
+        "mean_err_rad": 0.0605,
+        "max_err_rad": 0.2808
+      },
+      {
+        "joint": "right_knee_joint",
+        "mean_err_rad": 0.0588,
+        "max_err_rad": 0.3093
+      },
+      {
+        "joint": "left_hip_pitch_joint",
+        "mean_err_rad": 0.0551,
+        "max_err_rad": 0.5121
+      },
+      {
+        "joint": "right_ankle_roll_joint",
+        "mean_err_rad": 0.0499,
+        "max_err_rad": 0.2989
+      }
+    ],
+    "peak_error_timestamps": [
+      {
+        "frame": 1598,
+        "time_s": 31.96,
+        "mean_joint_err_rad": 0.1599,
+        "worst_joint": "left_knee_joint",
+        "worst_joint_err_rad": 0.8376,
+        "root_z_ref_m": 0.789,
+        "root_err_cm": 6.18
+      },
+      {
+        "frame": 1357,
+        "time_s": 27.14,
+        "mean_joint_err_rad": 0.1375,
+        "worst_joint": "left_wrist_roll_joint",
+        "worst_joint_err_rad": 0.4014,
+        "root_z_ref_m": 0.747,
+        "root_err_cm": 2.9
+      },
+      {
+        "frame": 97,
+        "time_s": 1.94,
+        "mean_joint_err_rad": 0.0778,
+        "worst_joint": "left_ankle_pitch_joint",
+        "worst_joint_err_rad": 0.265,
+        "root_z_ref_m": 0.625,
+        "root_err_cm": 3.4
+      },
+      {
+        "frame": 1260,
+        "time_s": 25.2,
+        "mean_joint_err_rad": 0.0725,
+        "worst_joint": "right_shoulder_yaw_joint",
+        "worst_joint_err_rad": 0.2375,
+        "root_z_ref_m": 0.675,
+        "root_err_cm": 4.0
+      },
+      {
+        "frame": 583,
+        "time_s": 11.66,
+        "mean_joint_err_rad": 0.0645,
+        "worst_joint": "left_wrist_yaw_joint",
+        "worst_joint_err_rad": 0.3038,
+        "root_z_ref_m": 0.694,
+        "root_err_cm": 2.84
+      }
+    ],
+    "checkpoint_curve": [
+      {
+        "update": 1000,
+        "wall_s": 259.3,
+        "full_norm_return": 0.95823,
+        "failed_clips": 0,
+        "alive_frac": 1.0
+      },
+      {
+        "update": 2000,
+        "wall_s": 514.0,
+        "full_norm_return": 0.96225,
+        "failed_clips": 0,
+        "alive_frac": 1.0
+      },
+      {
+        "update": 3000,
+        "wall_s": 766.4,
+        "full_norm_return": 0.96252,
+        "failed_clips": 0,
+        "alive_frac": 1.0
+      },
+      {
+        "update": 4000,
+        "wall_s": 1019.1,
+        "full_norm_return": 0.96322,
+        "failed_clips": 0,
+        "alive_frac": 1.0
+      },
+      {
+        "update": 5000,
+        "wall_s": 1272.0,
+        "full_norm_return": 0.96376,
+        "failed_clips": 0,
+        "alive_frac": 1.0
+      }
+    ],
+    "rollout_npz": "/u/samarth0710/bharatanatyam_g1/work/seed_2_rollout.npz",
+    "exported_policy_dir": "/u/samarth0710/bharatanatyam_g1/outputs/winning_policy",
+    "rhythm_alignment": {
+      "method": "closed_loop_warp_foot_impact_impulse",
+      "num_audio_beats": 127,
+      "num_sim_foot_stamps": 33,
+      "matched_stamps": 32,
+      "match_rate_pct": 97.0,
+      "median_abs_beat_to_stamp_ms": 82.0,
+      "mean_abs_beat_to_stamp_ms": 72.0,
+      "median_signed_latency_ms": 26.7,
+      "impact_threshold_m_s2": 8.0
+    }
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "run_dir": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s0",
+      "gpu_model": "NVIDIA H100 80GB HBM3",
+      "train_wall_clock_s": 781.6,
+      "train_wall_clock_min": 13.03,
+      "final_update": 5000,
+      "best_checkpoint": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s0/ckpt/actor_003000.npz",
+      "best_checkpoint_update": 3000,
+      "completed_full_clip": true,
+      "fall_count": 0,
+      "alive_frac": 1.0,
+      "normalized_return": 0.96143,
+      "mean_joint_error_rad": 0.0496,
+      "max_joint_error_rad": 0.6228,
+      "mean_root_pos_error_cm": 3.86,
+      "final_root_drift_cm": 12.24,
+      "final_root_xy_drift_cm": 12.22,
+      "mean_body_mpjpe_cm": 4.43,
+      "mean_body_rel_mpjpe_cm": 1.45,
+      "cpu_vs_warp_root_err_cm": 77.611,
+      "reward_terms_alive": {
+        "body_pos": 0.9908,
+        "body_ori": 0.9605,
+        "body_lin_vel": 0.9565,
+        "body_ang_vel": 0.9642,
+        "root_pos": 0.9802,
+        "root_ori": 0.9958,
+        "action_rate": -0.5298,
+        "joint_limit": -0.0
+      },
+      "per_body_mpjpe_cm": {
+        "pelvis": 3.86,
+        "left_hip_roll_link": 4.07,
+        "left_knee_link": 4.7,
+        "left_ankle_roll_link": 6.5,
+        "right_hip_roll_link": 3.88,
+        "right_knee_link": 4.12,
+        "right_ankle_roll_link": 5.38,
+        "torso_link": 3.85,
+        "left_shoulder_roll_link": 4.08,
+        "left_elbow_link": 4.25,
+        "left_wrist_yaw_link": 4.02,
+        "right_shoulder_roll_link": 4.08,
+        "right_elbow_link": 4.51,
+        "right_wrist_yaw_link": 4.72
+      },
+      "top_error_joints": [
+        {
+          "joint": "left_ankle_pitch_joint",
+          "mean_err_rad": 0.1294,
+          "max_err_rad": 0.4849
+        },
+        {
+          "joint": "left_wrist_yaw_joint",
+          "mean_err_rad": 0.1119,
+          "max_err_rad": 0.4947
+        },
+        {
+          "joint": "right_wrist_yaw_joint",
+          "mean_err_rad": 0.091,
+          "max_err_rad": 0.3412
+        },
+        {
+          "joint": "right_ankle_pitch_joint",
+          "mean_err_rad": 0.0681,
+          "max_err_rad": 0.2934
+        },
+        {
+          "joint": "right_wrist_pitch_joint",
+          "mean_err_rad": 0.0674,
+          "max_err_rad": 0.2137
+        },
+        {
+          "joint": "left_wrist_pitch_joint",
+          "mean_err_rad": 0.0668,
+          "max_err_rad": 0.2717
+        },
+        {
+          "joint": "right_knee_joint",
+          "mean_err_rad": 0.0594,
+          "max_err_rad": 0.2833
+        },
+        {
+          "joint": "left_hip_pitch_joint",
+          "mean_err_rad": 0.0582,
+          "max_err_rad": 0.6228
+        },
+        {
+          "joint": "left_knee_joint",
+          "mean_err_rad": 0.0548,
+          "max_err_rad": 0.3232
+        },
+        {
+          "joint": "left_elbow_joint",
+          "mean_err_rad": 0.0515,
+          "max_err_rad": 0.236
+        }
+      ],
+      "peak_error_timestamps": [
+        {
+          "frame": 1598,
+          "time_s": 31.96,
+          "mean_joint_err_rad": 0.1478,
+          "worst_joint": "left_hip_pitch_joint",
+          "worst_joint_err_rad": 0.6228,
+          "root_z_ref_m": 0.789,
+          "root_err_cm": 12.24
+        },
+        {
+          "frame": 1355,
+          "time_s": 27.1,
+          "mean_joint_err_rad": 0.1256,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.3998,
+          "root_z_ref_m": 0.742,
+          "root_err_cm": 4.01
+        },
+        {
+          "frame": 1225,
+          "time_s": 24.5,
+          "mean_joint_err_rad": 0.0827,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.2562,
+          "root_z_ref_m": 0.779,
+          "root_err_cm": 6.48
+        },
+        {
+          "frame": 108,
+          "time_s": 2.16,
+          "mean_joint_err_rad": 0.0807,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.2935,
+          "root_z_ref_m": 0.724,
+          "root_err_cm": 3.3
+        },
+        {
+          "frame": 477,
+          "time_s": 9.54,
+          "mean_joint_err_rad": 0.0805,
+          "worst_joint": "left_wrist_yaw_joint",
+          "worst_joint_err_rad": 0.4776,
+          "root_z_ref_m": 0.702,
+          "root_err_cm": 2.48
+        }
+      ],
+      "checkpoint_curve": [
+        {
+          "update": 1000,
+          "wall_s": 265.8,
+          "full_norm_return": 0.95959,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 2000,
+          "wall_s": 523.5,
+          "full_norm_return": 0.95935,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 3000,
+          "wall_s": 781.6,
+          "full_norm_return": 0.96143,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 4000,
+          "wall_s": 1039.1,
+          "full_norm_return": 0.9605,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 5000,
+          "wall_s": 1295.7,
+          "full_norm_return": 0.96061,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        }
+      ],
+      "rollout_npz": "/u/samarth0710/bharatanatyam_g1/work/seed_0_rollout.npz",
+      "rhythm_alignment": {
+        "method": "closed_loop_warp_foot_impact_impulse",
+        "num_audio_beats": 127,
+        "num_sim_foot_stamps": 35,
+        "matched_stamps": 35,
+        "match_rate_pct": 100.0,
+        "median_abs_beat_to_stamp_ms": 66.7,
+        "mean_abs_beat_to_stamp_ms": 73.3,
+        "median_signed_latency_ms": 13.3,
+        "impact_threshold_m_s2": 8.0
+      }
+    },
+    {
+      "seed": 1,
+      "run_dir": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s1",
+      "gpu_model": "NVIDIA H100 80GB HBM3",
+      "train_wall_clock_s": 1289.3,
+      "train_wall_clock_min": 21.49,
+      "final_update": 5000,
+      "best_checkpoint": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s1/ckpt/actor_005000.npz",
+      "best_checkpoint_update": 5000,
+      "completed_full_clip": true,
+      "fall_count": 0,
+      "alive_frac": 1.0,
+      "normalized_return": 0.96273,
+      "mean_joint_error_rad": 0.0432,
+      "max_joint_error_rad": 1.8931,
+      "mean_root_pos_error_cm": 3.96,
+      "final_root_drift_cm": 15.95,
+      "final_root_xy_drift_cm": 15.77,
+      "mean_body_mpjpe_cm": 4.3,
+      "mean_body_rel_mpjpe_cm": 1.29,
+      "cpu_vs_warp_root_err_cm": 95.909,
+      "reward_terms_alive": {
+        "body_pos": 0.9919,
+        "body_ori": 0.9681,
+        "body_lin_vel": 0.957,
+        "body_ang_vel": 0.9636,
+        "root_pos": 0.9769,
+        "root_ori": 0.9958,
+        "action_rate": -0.5319,
+        "joint_limit": -0.0001
+      },
+      "per_body_mpjpe_cm": {
+        "pelvis": 3.96,
+        "left_hip_roll_link": 4.11,
+        "left_knee_link": 4.24,
+        "left_ankle_roll_link": 5.31,
+        "right_hip_roll_link": 4.01,
+        "right_knee_link": 4.2,
+        "right_ankle_roll_link": 4.99,
+        "torso_link": 3.95,
+        "left_shoulder_roll_link": 4.07,
+        "left_elbow_link": 4.35,
+        "left_wrist_yaw_link": 4.54,
+        "right_shoulder_roll_link": 4.01,
+        "right_elbow_link": 4.25,
+        "right_wrist_yaw_link": 4.23
+      },
+      "top_error_joints": [
+        {
+          "joint": "left_ankle_pitch_joint",
+          "mean_err_rad": 0.1221,
+          "max_err_rad": 0.5087
+        },
+        {
+          "joint": "left_wrist_yaw_joint",
+          "mean_err_rad": 0.0792,
+          "max_err_rad": 0.4068
+        },
+        {
+          "joint": "right_wrist_yaw_joint",
+          "mean_err_rad": 0.0671,
+          "max_err_rad": 0.3599
+        },
+        {
+          "joint": "left_wrist_pitch_joint",
+          "mean_err_rad": 0.0632,
+          "max_err_rad": 0.2361
+        },
+        {
+          "joint": "right_ankle_pitch_joint",
+          "mean_err_rad": 0.0597,
+          "max_err_rad": 0.3037
+        },
+        {
+          "joint": "right_knee_joint",
+          "mean_err_rad": 0.0581,
+          "max_err_rad": 0.4187
+        },
+        {
+          "joint": "left_knee_joint",
+          "mean_err_rad": 0.0568,
+          "max_err_rad": 0.5326
+        },
+        {
+          "joint": "right_ankle_roll_joint",
+          "mean_err_rad": 0.0513,
+          "max_err_rad": 0.3071
+        },
+        {
+          "joint": "left_elbow_joint",
+          "mean_err_rad": 0.0498,
+          "max_err_rad": 0.3569
+        },
+        {
+          "joint": "right_wrist_pitch_joint",
+          "mean_err_rad": 0.0475,
+          "max_err_rad": 0.2655
+        }
+      ],
+      "peak_error_timestamps": [
+        {
+          "frame": 1598,
+          "time_s": 31.96,
+          "mean_joint_err_rad": 0.2799,
+          "worst_joint": "left_wrist_roll_joint",
+          "worst_joint_err_rad": 1.8931,
+          "root_z_ref_m": 0.789,
+          "root_err_cm": 15.95
+        },
+        {
+          "frame": 1357,
+          "time_s": 27.14,
+          "mean_joint_err_rad": 0.138,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.4096,
+          "root_z_ref_m": 0.747,
+          "root_err_cm": 6.68
+        },
+        {
+          "frame": 1225,
+          "time_s": 24.5,
+          "mean_joint_err_rad": 0.0807,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.2708,
+          "root_z_ref_m": 0.779,
+          "root_err_cm": 2.52
+        },
+        {
+          "frame": 97,
+          "time_s": 1.94,
+          "mean_joint_err_rad": 0.0796,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.2916,
+          "root_z_ref_m": 0.625,
+          "root_err_cm": 3.48
+        },
+        {
+          "frame": 885,
+          "time_s": 17.7,
+          "mean_joint_err_rad": 0.0652,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.2656,
+          "root_z_ref_m": 0.727,
+          "root_err_cm": 5.35
+        }
+      ],
+      "checkpoint_curve": [
+        {
+          "update": 1000,
+          "wall_s": 264.1,
+          "full_norm_return": 0.95867,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 2000,
+          "wall_s": 520.9,
+          "full_norm_return": 0.96087,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 3000,
+          "wall_s": 777.1,
+          "full_norm_return": 0.96108,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 4000,
+          "wall_s": 1033.5,
+          "full_norm_return": 0.96137,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 5000,
+          "wall_s": 1289.3,
+          "full_norm_return": 0.96273,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        }
+      ],
+      "rollout_npz": "/u/samarth0710/bharatanatyam_g1/work/seed_1_rollout.npz",
+      "rhythm_alignment": {
+        "method": "closed_loop_warp_foot_impact_impulse",
+        "num_audio_beats": 127,
+        "num_sim_foot_stamps": 33,
+        "matched_stamps": 33,
+        "match_rate_pct": 100.0,
+        "median_abs_beat_to_stamp_ms": 66.7,
+        "mean_abs_beat_to_stamp_ms": 76.3,
+        "median_signed_latency_ms": 32.0,
+        "impact_threshold_m_s2": 8.0
+      }
+    },
+    {
+      "seed": 2,
+      "run_dir": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s2",
+      "gpu_model": "NVIDIA H100 80GB HBM3",
+      "train_wall_clock_s": 1272.0,
+      "train_wall_clock_min": 21.2,
+      "final_update": 5000,
+      "best_checkpoint": "/u/samarth0710/bharatanatyam_g1/runs/bharatanatyam_s2/ckpt/actor_005000.npz",
+      "best_checkpoint_update": 5000,
+      "completed_full_clip": true,
+      "fall_count": 0,
+      "alive_frac": 1.0,
+      "normalized_return": 0.96376,
+      "mean_joint_error_rad": 0.0449,
+      "max_joint_error_rad": 0.8376,
+      "mean_root_pos_error_cm": 3.18,
+      "final_root_drift_cm": 6.18,
+      "final_root_xy_drift_cm": 4.1,
+      "mean_body_mpjpe_cm": 3.67,
+      "mean_body_rel_mpjpe_cm": 1.34,
+      "cpu_vs_warp_root_err_cm": 103.321,
+      "reward_terms_alive": {
+        "body_pos": 0.9917,
+        "body_ori": 0.9665,
+        "body_lin_vel": 0.9566,
+        "body_ang_vel": 0.9657,
+        "root_pos": 0.9868,
+        "root_ori": 0.996,
+        "action_rate": -0.5314,
+        "joint_limit": -0.0
+      },
+      "per_body_mpjpe_cm": {
+        "pelvis": 3.18,
+        "left_hip_roll_link": 3.35,
+        "left_knee_link": 3.94,
+        "left_ankle_roll_link": 5.65,
+        "right_hip_roll_link": 3.12,
+        "right_knee_link": 3.47,
+        "right_ankle_roll_link": 4.56,
+        "torso_link": 3.17,
+        "left_shoulder_roll_link": 3.35,
+        "left_elbow_link": 3.63,
+        "left_wrist_yaw_link": 3.69,
+        "right_shoulder_roll_link": 3.3,
+        "right_elbow_link": 3.37,
+        "right_wrist_yaw_link": 3.54
+      },
+      "top_error_joints": [
+        {
+          "joint": "left_ankle_pitch_joint",
+          "mean_err_rad": 0.1138,
+          "max_err_rad": 0.4492
+        },
+        {
+          "joint": "left_wrist_pitch_joint",
+          "mean_err_rad": 0.0781,
+          "max_err_rad": 0.2227
+        },
+        {
+          "joint": "right_wrist_yaw_joint",
+          "mean_err_rad": 0.0758,
+          "max_err_rad": 0.3121
+        },
+        {
+          "joint": "left_wrist_yaw_joint",
+          "mean_err_rad": 0.0747,
+          "max_err_rad": 0.3889
+        },
+        {
+          "joint": "left_elbow_joint",
+          "mean_err_rad": 0.0661,
+          "max_err_rad": 0.2323
+        },
+        {
+          "joint": "left_knee_joint",
+          "mean_err_rad": 0.0638,
+          "max_err_rad": 0.8376
+        },
+        {
+          "joint": "right_ankle_pitch_joint",
+          "mean_err_rad": 0.0605,
+          "max_err_rad": 0.2808
+        },
+        {
+          "joint": "right_knee_joint",
+          "mean_err_rad": 0.0588,
+          "max_err_rad": 0.3093
+        },
+        {
+          "joint": "left_hip_pitch_joint",
+          "mean_err_rad": 0.0551,
+          "max_err_rad": 0.5121
+        },
+        {
+          "joint": "right_ankle_roll_joint",
+          "mean_err_rad": 0.0499,
+          "max_err_rad": 0.2989
+        }
+      ],
+      "peak_error_timestamps": [
+        {
+          "frame": 1598,
+          "time_s": 31.96,
+          "mean_joint_err_rad": 0.1599,
+          "worst_joint": "left_knee_joint",
+          "worst_joint_err_rad": 0.8376,
+          "root_z_ref_m": 0.789,
+          "root_err_cm": 6.18
+        },
+        {
+          "frame": 1357,
+          "time_s": 27.14,
+          "mean_joint_err_rad": 0.1375,
+          "worst_joint": "left_wrist_roll_joint",
+          "worst_joint_err_rad": 0.4014,
+          "root_z_ref_m": 0.747,
+          "root_err_cm": 2.9
+        },
+        {
+          "frame": 97,
+          "time_s": 1.94,
+          "mean_joint_err_rad": 0.0778,
+          "worst_joint": "left_ankle_pitch_joint",
+          "worst_joint_err_rad": 0.265,
+          "root_z_ref_m": 0.625,
+          "root_err_cm": 3.4
+        },
+        {
+          "frame": 1260,
+          "time_s": 25.2,
+          "mean_joint_err_rad": 0.0725,
+          "worst_joint": "right_shoulder_yaw_joint",
+          "worst_joint_err_rad": 0.2375,
+          "root_z_ref_m": 0.675,
+          "root_err_cm": 4.0
+        },
+        {
+          "frame": 583,
+          "time_s": 11.66,
+          "mean_joint_err_rad": 0.0645,
+          "worst_joint": "left_wrist_yaw_joint",
+          "worst_joint_err_rad": 0.3038,
+          "root_z_ref_m": 0.694,
+          "root_err_cm": 2.84
+        }
+      ],
+      "checkpoint_curve": [
+        {
+          "update": 1000,
+          "wall_s": 259.3,
+          "full_norm_return": 0.95823,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 2000,
+          "wall_s": 514.0,
+          "full_norm_return": 0.96225,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 3000,
+          "wall_s": 766.4,
+          "full_norm_return": 0.96252,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 4000,
+          "wall_s": 1019.1,
+          "full_norm_return": 0.96322,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        },
+        {
+          "update": 5000,
+          "wall_s": 1272.0,
+          "full_norm_return": 0.96376,
+          "failed_clips": 0,
+          "alive_frac": 1.0
+        }
+      ],
+      "rollout_npz": "/u/samarth0710/bharatanatyam_g1/work/seed_2_rollout.npz",
+      "exported_policy_dir": "/u/samarth0710/bharatanatyam_g1/outputs/winning_policy",
+      "rhythm_alignment": {
+        "method": "closed_loop_warp_foot_impact_impulse",
+        "num_audio_beats": 127,
+        "num_sim_foot_stamps": 33,
+        "matched_stamps": 32,
+        "match_rate_pct": 97.0,
+        "median_abs_beat_to_stamp_ms": 82.0,
+        "mean_abs_beat_to_stamp_ms": 72.0,
+        "median_signed_latency_ms": 26.7,
+        "impact_threshold_m_s2": 8.0
+      }
+    }
+  ]
+}
