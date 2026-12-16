@@ -4,11 +4,11 @@ An end-to-end monocular-video-to-physics-policy pipeline that teaches a simulate
 
 ---
 
-## Visual Preview (Phase 2 Kinematic Reference)
+## Visual Showcase (3-Panel Physics Policy vs. Kinematic Reference vs. Dancer)
 
 | Deep *Araimandi* Half-Squat (`t = 5.0 s`) | *Natyarambhe* Arm Extension & Stance (`t = 15.0 s`) |
 | :---: | :---: |
-| ![Araimandi Preview](media/preview_araimandi.jpg) | ![Natyarambhe Preview](media/preview_natyarambhe.jpg) |
+| ![3-Panel Araimandi](media/final_3panel_araimandi.jpg) | ![3-Panel Natyarambhe](media/final_3panel_natyarambhe.jpg) |
 
 ---
 
@@ -31,6 +31,28 @@ flowchart LR
 
 ---
 
+## Results
+
+### Phase 3B & 4: Parallel 3-Seed Evaluation (`lafan1_nominal_origin`, MuJoCo Warp, Deterministic)
+
+All 3 seeds trained concurrently on **1x NVIDIA H100 80GB HBM3** (`2048` envs/update, `5,000` updates, ~21 min each) and completed the full **31.98 s (1,599-frame)** clip with **zero falls**:
+
+| Seed | GPU Model | Best Ckpt / Wall Time | Falls / Alive | Norm. Return | Mean / Max Joint Err (rad) | Mean Root Err (cm) | Final Root Drift (cm) | Body MPJPE Global / Rel (cm) | Beat-to-Stamp Latency (med abs / signed ms) |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | H100 80GB HBM3 | `3000` / `21.6 min` (`13.0m` to best) | `0` / `100%` | `0.96143` | `0.0496` / `0.6228` | `3.86` | `12.24` | `4.43` / `1.45` | `66.7` / `+13.3 ms` (`35/35`) |
+| 1 | H100 80GB HBM3 | `5000` / `21.5 min` | `0` / `100%` | `0.96273` | `0.0432` / `1.8931` | `3.96` | `15.95` | `4.30` / `1.29` | `66.7` / `+32.0 ms` (`33/33`) |
+| **2 (Winner)** | **H100 80GB HBM3** | **`5000` / `21.2 min`** | **`0` / `100%`** | **`0.96376`** | **`0.0449` / `0.8376`** | **`3.18`** | **`6.18`** (`4.10` XY) | **`3.67` / `1.34`** | **`82.0` / `+26.7 ms` (`32/33`)** |
+
+- **Winning Checkpoint:** `runs/bharatanatyam_s2/ckpt/actor_005000.npz` (exported to `outputs/winning_policy/` via `nablapo-export-policy`).
+- **Reward Breakdown (Seed 2):** `body_pos = 0.9917`, `body_ori = 0.9665`, `body_lin_vel = 0.9566`, `body_ang_vel = 0.9657`, `root_pos = 0.9868`, `root_ori = 0.9960`, `joint_limit = -0.0000`.
+- **Rhythm Alignment:** 97–100% of closed-loop simulated foot stamps match detected *mridangam*/*nattuvangam* percussive onsets (`librosa.onset.onset_detect` on HPSS percussive track), with median signed latency of `+13.3` to `+32.0 ms` (~1 control step at 50 Hz).
+
+### Phase 1 & 2 Verification
+- **GVHMR Extraction (`results/gvhmr_sanity.json`):** `930` frames @ `30.0 fps` (`31.00 s`), `0` NaNs/Infs, `1.41 s` H100 inference, pelvis height `[0.617, 1.050] m`, min foot height `0.0038 m`.
+- **Retargeting & Feasibility (`results/retarget_audit.json`):** `1,599` frames @ `50.0 Hz` (`31.98 s` incl. `1.0 s` *Samapada* ramp), `foot_min_z` p05 = `0.0000 m` (min `-0.0020 m`), `0%` hip saturation. See [docs/BIOMECHANICS.md](docs/BIOMECHANICS.md) for the full bottleneck report.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -42,55 +64,21 @@ bharatanatyam_g1/
 │       └── bharatanatyam_alarippu.csv    # 960x36 (30 Hz) postprocessed G1 reference for NablaMimic
 ├── docs/
 │   ├── PIPELINE.md                       # Coordinate conventions, CSV schema, LSF engineering notes
-│   └── BIOMECHANICS.md                   # Bharatanatyam kinematic saturation & sim-to-real analysis
+│   └── BIOMECHANICS.md                   # Bharatanatyam kinematic saturation, tracking error & sim-to-real
 ├── env/
 │   └── cluster_env.sh                    # Shared login/compute environment & cache isolation
-├── jobs/
-│   ├── _bsub_template.sh                 # Reusable 1x H100 80GB HBM3 LSF template
-│   ├── 00_build_nablamimic.lsf           # NablaMimic + MuJoCo Warp + NablaEngine env build
-│   ├── 00_build_gvhmr_gmr.lsf            # Isolated GVHMR (py3.10) & GMR (py3.12) builds
-│   ├── 00_verify_nablamimic.lsf          # JAX/Warp/EGL verification & NablaEngine sm_90 compile
-│   ├── 01_run_gvhmr.lsf                  # Phase 1: 3D SMPL-X extraction on H100
-│   ├── 02_retarget_and_preview.lsf       # Phase 2: Headless GMR + postproc + EGL preview
-│   ├── 03a_train_sanity.lsf              # Phase 3A: Fast single-GPU diagnostic (~8.5 min)
-│   ├── 03b_train_seed{0,1,2}.lsf         # Phase 3B: Parallel 3-seed H100 sweep (5,000 updates)
-│   └── 04_eval_and_render.lsf            # Phase 4: Deterministic Warp eval, rhythm audit & 1080p render
-├── media/                                # Verification stills from kinematic preview
+├── jobs/                                 # Reproducible IBM Spectrum LSF H100 job scripts (Phases 0-4)
+├── media/                                # Verification stills (2-panel preview & final 3-panel showcase)
 ├── results/
 │   ├── gvhmr_sanity.json                 # Phase 1 numeric sanity report
 │   ├── retarget_audit.json               # Phase 2 joint-limit, floor-contact & self-collision audit
-│   └── stage_a_eval.json                 # Phase 3A deterministic MuJoCo Warp evaluation curve
-├── scripts/
-│   ├── run_gvhmr_headless.py             # Headless GVHMR inference + sanity audit
-│   ├── retarget_gvhmr_headless.py        # Headless GMR retargeter (betas & frame-0 fixes)
-│   ├── postprocess_bharatanatyam_g1.py   # Smoothing, 50Hz resample, limits, FK floor, ramp, collision
-│   ├── render_kinematic_preview.py       # Offscreen EGL MuJoCo renderer
-│   ├── eval_and_render_policy.py         # 3-seed Warp evaluator, contact forces, policy export & 1080p render
-│   └── rhythm_audit.py                   # Librosa percussive onset vs simulated foot-stamp latency
+│   ├── stage_a_eval.json                 # Phase 3A deterministic MuJoCo Warp evaluation curve
+│   └── eval_metrics.json                 # Phase 4 3-seed deterministic eval & rhythm alignment metrics
+├── scripts/                              # Headless GVHMR, GMR, postproc, EGL render, eval & rhythm scripts
 ├── CITATION.cff
 ├── LICENSE
 └── Makefile
 ```
-
----
-
-## Results
-
-### Phase 1 & 2 Verification
-- **GVHMR Extraction (`results/gvhmr_sanity.json`):** `930` frames @ `30.0 fps` (`31.00 s`), `0` NaNs/Infs, `1.41 s` H100 inference, pelvis height `[0.617, 1.050] m`, min foot height `0.0038 m`.
-- **Retargeting & Feasibility (`results/retarget_audit.json`):** `1,599` frames @ `50.0 Hz` (`31.98 s` incl. `1.0 s` *Samapada* ramp), `foot_min_z` p05 = `0.0000 m` (min `-0.0020 m`), `0%` hip saturation; primary bottlenecks are `shoulder_roll` (*Anjali*) and `ankle_roll`/`ankle_pitch` (*Araimandi*).
-
-### Phase 3A: Single-GPU Sanity Diagnostic (`lafan1_nominal_origin`, H100 80GB)
-| Update | Wall Time (s) | Normalized Return | Falls | Alive Frac |
-|---:|---:|---:|---:|---:|
-| 250 | 68.6 | `0.9220` | `0` | `1.0000` |
-| 500 | 137.2 | `0.9529` | `0` | `1.0000` |
-| 1000 | 265.3 | `0.9606` | `0` | `1.0000` |
-| 1500 | 392.9 | `0.9628` | `0` | `1.0000` |
-| 1933 | 504.0 | **`0.9630`** | **`0`** | **`1.0000`** |
-
-### Phase 3B & 4: Parallel 3-Seed Convergence Sweep & Rhythm Audit
-*(Training in progress on 3x NVIDIA H100 80GB HBM3 GPUs — jobs `423868`, `423870`, `423871`. Full 3-seed comparison table and beat-to-stamp rhythm metrics will be updated upon Phase 4 completion.)*
 
 ---
 

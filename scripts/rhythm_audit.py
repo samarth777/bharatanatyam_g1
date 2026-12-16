@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rhythm alignment audit: detects percussive onsets in work/audio_padded.wav via librosa
-and matches them against simulated foot-contact force/impulse spikes from each seed's rollout."""
+and matches them against closed-loop simulated foot-ground impact impulses from each seed's
+MuJoCo Warp rollout (left_foot_z_m, right_foot_z_m)."""
 
 import argparse
 import json
@@ -14,7 +15,6 @@ from scipy.signal import find_peaks
 def compute_rhythm_alignment(audio_wav: str, rollout_npz: str, ramp_sec: float = 1.0, max_match_ms: float = 250.0):
     # 1. Detect percussive onsets in padded audio (mridangam / nattuvangam / ankle-bell beats)
     y, sr = librosa.load(audio_wav, sr=48000, mono=True)
-    # Use HPSS percussive component so vocal/melody doesn't swamp tattadavu / mridangam beats
     y_perc = librosa.effects.percussive(y)
     onset_env = librosa.onset.onset_strength(y=y_perc, sr=sr, hop_length=512)
     onset_frames = librosa.onset.onset_detect(
@@ -30,30 +30,42 @@ def compute_rhythm_alignment(audio_wav: str, rollout_npz: str, ramp_sec: float =
         wait=8,  # min ~85ms between distinct percussive beats
     )
     beat_times = librosa.frames_to_time(onset_frames, sr=sr, hop_length=512)
-    # Exclude leading 1.0s silence ramp
     beat_times = beat_times[beat_times >= ramp_sec + 0.05]
 
-    # 2. Detect simulated foot-contact impact spikes (sharp positive dF/dt on left or right foot contact normal force)
+    # 2. Extract exact closed-loop simulated foot-ground impact impulses from Warp rollout
+    # Foot landing / tattadavu stamp = rapid downward velocity arresting at floor contact (positive a_z near floor)
     z = np.load(rollout_npz)
     fps = float(z["fps"])
-    lf = z["left_foot_force_n"].astype(np.float64)
-    rf = z["right_foot_force_n"].astype(np.float64)
     dt = 1.0 / fps
+    lz = z["left_foot_z_m"].astype(np.float64)
+    rz = z["right_foot_z_m"].astype(np.float64)
 
-    # Positive contact impact derivative (foot landing/stamping onto the floor)
-    dlf = np.maximum(0.0, np.diff(lf, prepend=lf[0]))
-    drf = np.maximum(0.0, np.diff(rf, prepend=rf[0]))
-    impact_signal = np.maximum(dlf, drf)  # N per 20ms control step
+    def foot_impact_impulse(fz: np.ndarray) -> np.ndarray:
+        floor_level = float(np.percentile(fz, 10))
+        vz = np.gradient(fz, dt)
+        az = np.gradient(vz, dt)  # upward acceleration (N/kg); sharp positive spike at floor impact!
+        # Require foot to be near ground contact (< 3.5 cm above stance floor) AND have been descending
+        near_floor = fz <= (floor_level + 0.035)
+        prior_down = np.maximum(0.0, -np.roll(vz, 1))
+        prior_down[0] = 0.0
+        # Impulse proxy: upward floor-contact arrest acceleration gated by near-floor contact
+        return np.where(near_floor & (prior_down > 0.08), np.maximum(0.0, az), 0.0)
 
-    # Threshold at 25% of 95th-percentile impact (at least 40 N sudden contact rise = crisp stamp/step)
-    thresh = max(40.0, 0.25 * float(np.percentile(impact_signal[int(ramp_sec * fps):], 95)))
-    stamp_idx, props = find_peaks(impact_signal, height=thresh, distance=int(round(0.14 * fps)))
+    l_imp = foot_impact_impulse(lz)
+    r_imp = foot_impact_impulse(rz)
+    impact_signal = np.maximum(l_imp, r_imp)
+
+    start_idx = int(round(ramp_sec * fps))
+    dance_imp = impact_signal[start_idx:]
+    nonzero = dance_imp[dance_imp > 0]
+    thresh = max(8.0, float(np.percentile(nonzero, 35))) if len(nonzero) > 0 else 8.0
+    stamp_idx, _ = find_peaks(impact_signal, height=thresh, distance=int(round(0.16 * fps)))
     stamp_times = stamp_idx * dt
     stamp_times = stamp_times[stamp_times >= ramp_sec + 0.05]
 
-    # 3. Match each simulated foot-stamp to nearest percussive audio beat (and vice-versa)
     if len(beat_times) == 0 or len(stamp_times) == 0:
         return {
+            "method": "closed_loop_warp_foot_impact_impulse",
             "num_audio_beats": int(len(beat_times)),
             "num_sim_foot_stamps": int(len(stamp_times)),
             "matched_stamps": 0,
@@ -72,6 +84,7 @@ def compute_rhythm_alignment(audio_wav: str, rollout_npz: str, ramp_sec: float =
             abs_diffs_ms.append(float(abs(diffs[nearest])))
 
     return {
+        "method": "closed_loop_warp_foot_impact_impulse",
         "num_audio_beats": int(len(beat_times)),
         "num_sim_foot_stamps": int(len(stamp_times)),
         "matched_stamps": int(len(abs_diffs_ms)),
@@ -79,7 +92,7 @@ def compute_rhythm_alignment(audio_wav: str, rollout_npz: str, ramp_sec: float =
         "median_abs_beat_to_stamp_ms": round(float(np.median(abs_diffs_ms)), 1) if abs_diffs_ms else None,
         "mean_abs_beat_to_stamp_ms": round(float(np.mean(abs_diffs_ms)), 1) if abs_diffs_ms else None,
         "median_signed_latency_ms": round(float(np.median(signed_diffs_ms)), 1) if signed_diffs_ms else None,
-        "impact_threshold_n": round(float(thresh), 1),
+        "impact_threshold_m_s2": round(float(thresh), 2),
     }
 
 
@@ -100,7 +113,7 @@ def main():
             data["best_summary"]["rhythm_alignment"] = rhythm
 
     p.write_text(json.dumps(data, indent=2))
-    print(f"[Updated] {p} with rhythm alignment metrics.")
+    print(f"[Updated] {p} with closed-loop Warp rhythm alignment metrics.")
 
 
 if __name__ == "__main__":

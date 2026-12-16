@@ -27,15 +27,32 @@ All joints are clamped to exact Menagerie G1 XML limits with a **2% safety margi
 | `right_elbow_joint` | `[-1.0472, +2.0944]` | `0.00%` | `0.13%` | Tight chest *Natyarambhe* elbow flexion |
 | All 6 Hip Joints (`pitch/roll/yaw`) | `yaw ±2.7576` | `0.00%` | `0.00%` | G1's wide hip yaw range accommodates *Araimandi* turnout without clipping |
 
-**Key Insight:** Contrary to naive intuition, Unitree G1's **hip yaw (`±158°`)** is *not* the kinematic bottleneck for *Araimandi* turnout—the true lower-body kinematic bottleneck is the **ankle roll (`±15°`) and ankle dorsiflexion (`-50°`)**, while the upper-body bottleneck is **shoulder roll adduction** during palms-together *Anjali* mudras.
+**Key Insight:** Unitree G1's **hip yaw (`±158°`)** is *not* the kinematic bottleneck for *Araimandi* turnout—the true lower-body kinematic bottleneck is **ankle roll (`±15°`) and ankle pitch dorsiflexion (`-50°`)**, while the upper-body bottleneck is **shoulder roll adduction** during palms-together *Anjali* mudras.
 
-## 3. Physics Policy Tracking & Scaling Roadmap
+## 3. Physics Policy Tracking Bottlenecks (`results/eval_metrics.json`, Winning Seed 2)
 
-*(Detailed 3-seed physics tracking errors, peak-error timestamps, and beat-to-stamp rhythm alignment will be appended upon Phase 4 completion.)*
+Across the full 1,599-frame deterministic MuJoCo Warp rollout (`normalized_return = 0.96376`, `0` falls, `mean_joint_err = 0.0449 rad = 2.57°`, `mean_body_mpjpe = 3.67 cm` / `1.34 cm` root-relative):
 
-### Next Steps for Multi-*Adavu* Scaling & Sim-to-Real Transfer
-1. **Multi-*Adavu* Curriculum:** Curate a balanced library across core *adavu* families (*Tattadavu*, *Nattadavu*, *Visharu*, *Kuditta Mettu*, *Mandi*, *Teermanam*) exported as 30.0 Hz CSVs in `task.data_dir`; NablaMimic's evaluation-guided reset sampler (`eval_guided_resets`) automatically focuses compute on high-failure transition bins (e.g., *Kuditta Mettu* heel-toe jumps and single-leg *mandi* pivots).
-2. **Ankle-Safe Retargeting Weights:** In GMR's `smplx_to_g1.json`, slightly relax ankle orientation weight relative to foot position/yaw so the IK solver shifts *Araimandi* turnout into the ample hip-yaw DoF (`±2.76 rad`) rather than saturating ankle roll (`±0.26 rad`).
+### Highest Per-Joint Tracking Errors (Seed 2)
+| Joint | Mean Abs Error (rad) | Max Abs Error (rad) | Physical Mechanism |
+|---|---:|---:|---|
+| `left_ankle_pitch_joint` | `0.1138` (`6.5°`) | `0.4492` | Active balance compliance during deep *Araimandi* weight shifts and *tattadavu* landing absorption |
+| `left_wrist_pitch_joint` | `0.0781` (`4.5°`) | `0.2227` | Low-inertia end-effector distal to tracked `wrist_yaw_link` + rapid *hasta* flips |
+| `right_wrist_yaw_joint` | `0.0758` (`4.3°`) | `0.3121` | High-velocity *Alarippu* arm/wrist flourishes penalized by `action_rate` regularization |
+| `left_wrist_yaw_joint` | `0.0747` (`4.3°`) | `0.3889` | Same rapid *hasta* orientation changes |
+| `left_elbow_joint` | `0.0661` (`3.8°`) | `0.2323` | Sharp elbow snaps in *Natyarambhe* transitions |
+| `left_knee_joint` | `0.0638` (`3.7°`) | `0.8376` | Finale single-leg *teermanam* deceleration at `t = 31.96 s` (`frame 1598`) |
+| `right_ankle_pitch_joint` | `0.0605` (`3.5°`) | `0.2808` | Ankle torque modulation for ZMP balance during single-stance transitions |
+
+### Highest-Error Timestamps Across Seeds
+1. **`t = 31.96 s` (frame `1598`, final *teermanam* / closing stance):** Highest instantaneous error across all 3 seeds (`left_knee` `0.84 rad` on Seed 2, `left_hip_pitch` `0.62 rad` on Seed 0) as the dancer executes a sharp final cadence stop and the goal horizon clamps at the terminal clip frame.
+2. **`t = 27.14 s` (frame `1357`, high-tempo finale *adavu* transition):** Consistent secondary spike across all 3 seeds (`mean_joint_err = 0.138 rad`; `left_ankle_pitch` & `left_wrist_roll`) during rapid directional reversal and foot strike.
+3. **`t = 1.94 s` (frame `97`, initial drop into deep *Araimandi*, `root_z = 0.625 m`):** Initial rapid knee/ankle flexion (`left_ankle_pitch` `0.265 rad`) immediately after the 1.0 s *Samapada* ramp.
+4. **Per-body MPJPE:** `left_ankle_roll_link` (`5.65 cm`) and `right_ankle_roll_link` (`4.56 cm`) dominate all 14 tracked bodies (torso/pelvis/hips/shoulders/wrists are all `3.1–3.7 cm`), confirming that crisp foot placement during rapid *tattadavu* stamps is the primary dynamic challenge.
+
+## 4. Next Steps for Multi-*Adavu* Scaling & Sim-to-Real Transfer
+1. **Multi-*Adavu* Library Scaling:** Curate a balanced 30.0 Hz CSV dataset spanning core *adavu* families (*Tattadavu*, *Nattadavu*, *Visharu*, *Kuditta Mettu*, *Mandi*, *Teermanam*). NablaMimic's `eval_guided_resets` will automatically allocate rollout budget to hard transition bins (e.g., *Kuditta Mettu* heel-toe jumps and rapid *teermanam* halts). Append a 0.5 s closing *Samapada* hold to every clip so the 10-frame lookahead goal buffer never truncates mid-step at the finale.
+2. **Ankle-Safe GMR IK Tuning:** Lower ankle orientation cost relative to foot position/yaw in `repos/GMR/general_motion_retargeting/ik_configs/smplx_to_g1.json` so *Araimandi* turnout distributes into G1's wide hip-yaw DoF (`±2.76 rad`) rather than saturating ankle roll (`±0.26 rad`) and ankle pitch (`-0.87 rad`).
 3. **Sim-to-Real Transfer (SuperMimic / Hardware Deployment):**
-   - Train with full NablaMimic domain randomization (`friction`, `enc_bias`, `com`, `obs_noise`, `reset_noise` — already active in our config) plus actuator latency/torque-derating sweeps for sustained *Araimandi* knee/ankle holding torques.
-   - Export the winning EMA actor via `nablapo-export-policy` (`actor.npz` + `policy_spec.json`, pure NumPy/ONNX runtime) for 50 Hz onboard deployment on Unitree G1's Jetson Orin with a hardware-safe *Samapada* standing ramp and emergency damping fallback.
+   - Retain NablaMimic's active DR suite (`friction`, `enc_bias`, `com`, `obs_noise`, `reset_noise`) and add 1–2 control-step actuator delay randomization + ankle/knee torque-derating tests for sustained *Araimandi* thermal budgets.
+   - Deploy the exported pure-NumPy/ONNX policy (`outputs/winning_policy/{actor.npz, policy_spec.json}`) at 50 Hz on Unitree G1's onboard computer behind a 1.0 s *Samapada* entry ramp and a hardware ankle-torque / tilt safety watchdog.
