@@ -1,0 +1,80 @@
+#!/bin/bash
+#BSUB -J multi_adavu_prep
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:45
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/06_multi_adavu_prep.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/06_multi_adavu_prep.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Track 2: Batch GVHMR + Ankle-Safe GMR + Postproc for 6 new adavus on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+mkdir -p "$WORK_DIR/work/multi_adavu"/{gvhmr,retarget,postproc,gvhmr_out} "$WORK_DIR/results/multi_adavu_audits"
+
+CLIPS=(02_tattadavu 03_nattadavu 04_kuditta_mettu 05_visharu_adavu 06_sarukkal_adavu 07_jathiswaram)
+
+for name in "${CLIPS[@]}"; do
+  echo "============================================================"
+  echo "[$(date -u +%FT%TZ)] Processing clip: $name"
+  echo "============================================================"
+
+  # 1. GVHMR headless (py3.10)
+  "$WORK_DIR/venvs/gvhmr/bin/python" "$WORK_DIR/scripts/run_gvhmr_headless.py" \
+    --video "$WORK_DIR/work/multi_adavu/cfr/${name}.mp4" \
+    --output_root "$WORK_DIR/work/multi_adavu/gvhmr_out" \
+    --save_pt "$WORK_DIR/work/multi_adavu/gvhmr/${name}.pt" \
+    --sanity_json "$WORK_DIR/results/multi_adavu_audits/${name}_gvhmr.json" \
+    --fps 30.0 \
+    --static_cam
+
+  # 2. Headless GMR retargeting with Bharatanatyam ankle-safe IK (py3.12)
+  "$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/retarget_gvhmr_headless.py" \
+    --gvhmr_pt "$WORK_DIR/work/multi_adavu/gvhmr/${name}.pt" \
+    --smplx_dir "$WORK_DIR/assets/body_models" \
+    --ik_config "$WORK_DIR/configs/smplx_to_g1_bharatanatyam.json" \
+    --out_npz "$WORK_DIR/work/multi_adavu/retarget/${name}_raw.npz" \
+    --fps 30.0
+
+  # 3. Bharatanatyam postprocessing (1.0s Samapada ramp + 0.5s closing hold)
+  "$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/postprocess_bharatanatyam_g1.py" \
+    --raw_npz "$WORK_DIR/work/multi_adavu/retarget/${name}_raw.npz" \
+    --menagerie_xml "$MENAGERIE_DIR/unitree_g1/scene_mjx.xml" \
+    --out_csv "$WORK_DIR/data/multi_adavu_g1/${name}.csv" \
+    --out_50hz_npz "$WORK_DIR/work/multi_adavu/postproc/${name}_50hz.npz" \
+    --out_audit_json "$WORK_DIR/results/multi_adavu_audits/${name}_retarget.json" \
+    --ramp_sec 1.0 \
+    --outro_sec 0.5 \
+    --limit_margin 0.02
+done
+
+# 4. Verify entire 7-clip library loads cleanly through NablaMimic
+"$WORK_DIR/venvs/nablamimic/bin/python" - <<'PY'
+import os, json, mujoco, numpy as np
+from nablapo.tasks.tracking import motion
+from nablapo.tasks.tracking.env import BODIES
+from nablapo.tasks.tracking.task import scene_path
+
+ref_m = mujoco.MjModel.from_xml_path(str(scene_path()))
+data_dir = os.path.join(os.environ["WORK_DIR"], "data", "multi_adavu_g1")
+names = motion.clip_names(data_dir)
+lib = motion.load_lafan1(data_dir, names, ref_m, BODIES, fps_out=50.0)
+assert not np.isnan(lib.qpos).any() and not np.isnan(lib.qvel).any()
+
+summary = []
+for i, nm in enumerate(lib.names):
+    st = int(lib.starts[i])
+    en = int(lib.last[st]) + 1
+    nf = en - st
+    summary.append({"clip": nm, "frames_50hz": nf, "duration_s": round(nf / 50.0, 2)})
+print(f"[Multi-Adavu Library OK] {len(lib.names)} clips, total {len(lib.qpos)} frames ({len(lib.qpos)/50.0:.2f}s):")
+print(json.dumps(summary, indent=2))
+PY
+
+echo "[$(date -u +%FT%TZ)] All 7 multi-adavu clips ready in data/multi_adavu_g1/!"

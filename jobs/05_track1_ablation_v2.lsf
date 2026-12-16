@@ -1,0 +1,58 @@
+#!/bin/bash
+#BSUB -J track1_v2_ablation
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 1:00
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/05_track1_ablation_v2.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/05_track1_ablation_v2.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Track 1 Ablation (v2: Ankle-safe IK + 0.5s closing Samapada hold) on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+# 1. Re-retarget with ankle-safe Bharatanatyam IK config
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/retarget_gvhmr_headless.py" \
+  --gvhmr_pt "$WORK_DIR/work/gvhmr_results.pt" \
+  --smplx_dir "$WORK_DIR/assets/body_models" \
+  --ik_config "$WORK_DIR/configs/smplx_to_g1_bharatanatyam.json" \
+  --out_npz "$WORK_DIR/work/g1_retarget_raw_v2.npz" \
+  --fps 30.0
+
+# 2. Postprocess with 1.0s startup ramp + 0.5s closing Samapada hold
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/postprocess_bharatanatyam_g1.py" \
+  --raw_npz "$WORK_DIR/work/g1_retarget_raw_v2.npz" \
+  --menagerie_xml "$MENAGERIE_DIR/unitree_g1/scene_mjx.xml" \
+  --out_csv "$WORK_DIR/data/bharatanatyam_g1_v2/bharatanatyam_alarippu.csv" \
+  --out_50hz_npz "$WORK_DIR/work/bharatanatyam_g1_v2_50hz.npz" \
+  --out_audit_json "$WORK_DIR/results/retarget_audit_v2.json" \
+  --ramp_sec 1.0 \
+  --outro_sec 0.5 \
+  --limit_margin 0.02
+
+# 3. Train controlled seed=2 v2 policy (exact same 5000 updates as v1)
+rm -rf "$WORK_DIR/runs/bharatanatyam_v2_s2"
+"$WORK_DIR/venvs/nablamimic/bin/nablapo-train" "$WORK_DIR/configs/bharatanatyam_tracking_v2.toml" \
+  --out "$WORK_DIR/runs/bharatanatyam_v2_s2" \
+  --set run.seed=2
+
+# 4. Deterministic MuJoCo Warp evaluation + rhythm audit (skipping duplicate 1080p render via --no_render? Or render v2!)
+"$WORK_DIR/venvs/nablamimic/bin/python" "$WORK_DIR/scripts/eval_and_render_policy.py" \
+  --runs "$WORK_DIR/runs/bharatanatyam_v2_s2" \
+  --protocol lafan1_nominal_origin \
+  --out_metrics_json "$WORK_DIR/results/eval_metrics_v2_ablation.json" \
+  --out_video_raw "$WORK_DIR/work/v2_policy_sim_raw.mp4" \
+  --out_kin_video_1080p "$WORK_DIR/work/v2_kinematic_ref_1080p.mp4" \
+  --out_best_rollout_npz "$WORK_DIR/work/v2_best_rollout.npz" \
+  --out_winning_policy_dir "$WORK_DIR/outputs/winning_policy_v2"
+
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/rhythm_audit.py" \
+  --audio_wav "$WORK_DIR/work/audio_padded.wav" \
+  --metrics_json "$WORK_DIR/results/eval_metrics_v2_ablation.json"
+
+echo "[$(date -u +%FT%TZ)] Track 1 v2 ablation complete!"

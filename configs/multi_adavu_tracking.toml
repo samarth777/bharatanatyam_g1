@@ -1,0 +1,24 @@
+# Track 2: Unified Multi-Adavu Bharatanatyam Policy (7 distinct clips, ~149s @ 50 Hz)
+# Trains ONE single NablaMimic policy across all 7 classical Bharatanatyam adavu families
+base = "nablapo:lafan1_tracking.toml"
+
+[task]
+data_dir = "/u/samarth0710/bharatanatyam_g1/data/multi_adavu_g1"
+clips = ["all"]
+ref_vel_point = "origin"
+
+[learner.schedule]
+decay_start = 1500
+decay_steps = 8000
+drop = [8000.0, 0.05]
+
+[run]
+updates = 10000
+hours = 0.80
+ckpt_every = 1000
+full_ckpt_every = 5000
+log_every = 50
+
+[eval]
+protocol = "lafan1_nominal_origin"
+extra_protocols = ["lafan1_nominal_v1"]

@@ -1,0 +1,56 @@
+#!/bin/bash
+#BSUB -J track4_novelty
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/08_track4_novelty.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/08_track4_novelty.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Track 4A (Beat-Lock Phase-Lead Study) + Track 4B (43-DoF Dex3-1 Hasta Showcase) on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+# 1. Track 4A: Closed-loop MuJoCo Warp sweep over predictive rhythm-phase leads {0, 20, 30, 40, 60} ms
+"$WORK_DIR/venvs/nablamimic/bin/python" "$WORK_DIR/scripts/track4a_beat_lock_study.py" \
+  --run_dir "$WORK_DIR/runs/bharatanatyam_s2" \
+  --src_csv "$WORK_DIR/data/bharatanatyam_g1/bharatanatyam_alarippu.csv" \
+  --out_dir "$WORK_DIR/work/beat_lock" \
+  --leads_ms 0 20 30 40 60
+
+# Run librosa rhythm alignment audit on every phase-lead rollout
+"$WORK_DIR/venvs/gmr/bin/python" - <<'PY'
+import json, pathlib, sys
+sys.path.insert(0, "/u/samarth0710/bharatanatyam_g1/scripts")
+from rhythm_audit import compute_rhythm_alignment
+
+p = pathlib.Path("/u/samarth0710/bharatanatyam_g1/work/beat_lock/beat_lock_study.json")
+data = json.loads(p.read_text())
+audio = "/u/samarth0710/bharatanatyam_g1/work/audio_padded.wav"
+for row in data["sweep"]:
+    rh = compute_rhythm_alignment(audio, row["rollout_npz"])
+    row["rhythm_alignment"] = rh
+    print(f"[Lead {row['lead_ms']:4.0f}ms] falls={row['fall_count']} ret={row['normalized_return_vs_cmd']:.4f} "
+          f"gt_mpjpe={row['mean_body_mpjpe_vs_gt_cm']:.2f}cm signed_lag={rh['median_signed_latency_ms']}ms "
+          f"abs_lag={rh['median_abs_beat_to_stamp_ms']}ms matched={rh['matched_stamps']}/{rh['num_sim_foot_stamps']}")
+
+out_res = pathlib.Path("/u/samarth0710/bharatanatyam_g1/results/beat_lock_study.json")
+out_res.write_text(json.dumps(data, indent=2))
+print("[Saved]", out_res)
+PY
+
+# 2. Track 4B: 43-DoF Whole-Body Nritta + Articulated Dex3-1 Hasta Mudra Render (with live close-up PiP hand cam!)
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/track4b_wholebody_hasta.py" \
+  --rollout_npz "$WORK_DIR/work/best_seed_rollout.npz" \
+  --body_xml "$MENAGERIE_DIR/unitree_g1/scene_mjx.xml" \
+  --hands_xml "$MENAGERIE_DIR/unitree_g1/scene_with_hands.xml" \
+  --out_raw_mp4 "$WORK_DIR/work/04_wholebody_hasta_raw.mp4" \
+  --out_audit_json "$WORK_DIR/results/hasta_dex3_audit.json" \
+  --out_still_jpg "$WORK_DIR/media/wholebody_hasta_pip.jpg"
+
+echo "[$(date -u +%FT%TZ)] Track 4A + 4B complete!"

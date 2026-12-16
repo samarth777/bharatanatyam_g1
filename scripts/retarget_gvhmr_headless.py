@@ -19,7 +19,7 @@ from scipy.spatial.transform import Rotation as R
 from smplx.joint_names import JOINT_NAMES
 
 from general_motion_retargeting import GeneralMotionRetargeting as GMR
-from general_motion_retargeting import ROBOT_XML_DICT
+from general_motion_retargeting import IK_CONFIG_DICT, ROBOT_XML_DICT
 from general_motion_retargeting.utils.lafan_vendor import utils as lafan_utils
 
 
@@ -117,7 +117,14 @@ def main():
     parser.add_argument("--smplx_dir", type=str, required=True, help="Parent dir containing smplx/SMPLX_NEUTRAL.npz")
     parser.add_argument("--out_npz", type=str, required=True)
     parser.add_argument("--fps", type=float, default=30.0)
+    parser.add_argument("--ik_config", type=str, default=None, help="Optional custom GMR IK JSON config path")
     args = parser.parse_args()
+
+    if args.ik_config is not None:
+        ik_path = Path(args.ik_config).resolve()
+        assert ik_path.exists(), f"IK config not found: {ik_path}"
+        IK_CONFIG_DICT["smplx"]["unitree_g1"] = ik_path
+        print(f"[GMR] Overriding IK config -> {ik_path}")
 
     frames, human_height, fps = load_gvhmr_clean(
         Path(args.gvhmr_pt), Path(args.smplx_dir), src_fps=args.fps

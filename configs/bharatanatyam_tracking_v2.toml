@@ -1,0 +1,24 @@
+# Track 1 Controlled Ablation (v2): Ankle-safe Bharatanatyam IK + 0.5s closing Samapada hold
+# Exact same hyperparameters & seed=2 as v1 for apples-to-apples comparison
+base = "nablapo:lafan1_tracking.toml"
+
+[task]
+data_dir = "/u/samarth0710/bharatanatyam_g1/data/bharatanatyam_g1_v2"
+clips = ["all"]
+ref_vel_point = "origin"
+
+[learner.schedule]
+decay_start = 1000
+decay_steps = 4000
+drop = [4000.0, 0.05]
+
+[run]
+updates = 5000
+hours = 0.45
+ckpt_every = 1000
+full_ckpt_every = 2500
+log_every = 50
+
+[eval]
+protocol = "lafan1_nominal_origin"
+extra_protocols = ["lafan1_nominal_v1"]

@@ -1,0 +1,53 @@
+{
+  "video": "/u/samarth0710/bharatanatyam_g1/work/multi_adavu/cfr/04_kuditta_mettu.mp4",
+  "num_frames": 600,
+  "fps": 30.0,
+  "duration_s": 20.0,
+  "shapes": {
+    "body_pose": [
+      600,
+      63
+    ],
+    "betas": [
+      600,
+      10
+    ],
+    "global_orient": [
+      600,
+      3
+    ],
+    "transl": [
+      600,
+      3
+    ]
+  },
+  "nan_inf_counts": {
+    "body_pose": 0,
+    "betas": 0,
+    "global_orient": 0,
+    "transl": 0
+  },
+  "pelvis_height_y_min_m": 0.7309,
+  "pelvis_height_y_max_m": 0.9378,
+  "pelvis_height_y_mean_m": 0.8523,
+  "left_foot_height_std_m": 0.0225,
+  "right_foot_height_std_m": 0.0276,
+  "min_foot_height_y_m": 0.0144,
+  "pelvis_speed_max_m_s": 0.8307,
+  "pelvis_speed_p99_m_s": 0.724,
+  "body_pose_vel_max_rad_s": 15.1485,
+  "body_pose_vel_p99_rad_s": 12.6599,
+  "betas_frame0": [
+    -1.3522,
+    0.0909,
+    -0.3188,
+    0.1233,
+    0.122,
+    -0.6127,
+    -0.1267,
+    0.3938,
+    -0.5129,
+    0.4444
+  ],
+  "inference_time_s": 0.87
+}

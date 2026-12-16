@@ -1,0 +1,43 @@
+#!/bin/bash
+#BSUB -J eval_multi_adavu
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/09_eval_multi_adavu.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/09_eval_multi_adavu.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Track 2 Eval & Render: 7-Clip Unified Multi-Adavu Policy on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+"$WORK_DIR/venvs/nablamimic/bin/python" "$WORK_DIR/scripts/eval_and_render_multi_adavu.py" \
+  --run_dir "$WORK_DIR/runs/multi_adavu_unified" \
+  --out_json "$WORK_DIR/results/multi_adavu_eval.json" \
+  --out_render_dir "$WORK_DIR/work/multi_adavu/renders" \
+  --out_policy_dir "$WORK_DIR/outputs/multi_adavu_policy"
+
+# Compute librosa rhythm alignment per adavu clip
+"$WORK_DIR/venvs/gmr/bin/python" - <<'PY'
+import json, pathlib, sys
+sys.path.insert(0, "/u/samarth0710/bharatanatyam_g1/scripts")
+from rhythm_audit import compute_rhythm_alignment
+
+p = pathlib.Path("/u/samarth0710/bharatanatyam_g1/results/multi_adavu_eval.json")
+data = json.loads(p.read_text())
+aud_dir = pathlib.Path("/u/samarth0710/bharatanatyam_g1/work/multi_adavu/audio")
+for c in data["per_clip"]:
+    wav = aud_dir / f"{c['clip']}_padded.wav"
+    if wav.exists():
+        c["rhythm_alignment"] = compute_rhythm_alignment(str(wav), c["rollout_npz"])
+        print(f"[Rhythm {c['clip']}] {c['rhythm_alignment']}")
+p.write_text(json.dumps(data, indent=2))
+print("[Updated]", p)
+PY
+
+echo "[$(date -u +%FT%TZ)] Track 2 Eval & Render complete!"

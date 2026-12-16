@@ -1,0 +1,24 @@
+#!/bin/bash
+#BSUB -J track4b_hasta
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=32]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 0:15
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/08b_track4b_hasta.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/08b_track4b_hasta.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+"$WORK_DIR/venvs/gmr/bin/python" "$WORK_DIR/scripts/track4b_wholebody_hasta.py" \
+  --rollout_npz "$WORK_DIR/work/best_seed_rollout.npz" \
+  --body_xml "$MENAGERIE_DIR/unitree_g1/scene_mjx.xml" \
+  --hands_xml "$MENAGERIE_DIR/unitree_g1/scene_with_hands.xml" \
+  --out_raw_mp4 "$WORK_DIR/work/04_wholebody_hasta_raw.mp4" \
+  --out_audit_json "$WORK_DIR/results/hasta_dex3_audit.json" \
+  --out_still_jpg "$WORK_DIR/media/wholebody_hasta_pip.jpg"
+
+echo "[$(date -u +%FT%TZ)] Track 4B 43-DoF Hasta render complete!"

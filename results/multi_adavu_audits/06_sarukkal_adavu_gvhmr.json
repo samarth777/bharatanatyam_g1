@@ -1,0 +1,53 @@
+{
+  "video": "/u/samarth0710/bharatanatyam_g1/work/multi_adavu/cfr/06_sarukkal_adavu.mp4",
+  "num_frames": 360,
+  "fps": 30.0,
+  "duration_s": 12.0,
+  "shapes": {
+    "body_pose": [
+      360,
+      63
+    ],
+    "betas": [
+      360,
+      10
+    ],
+    "global_orient": [
+      360,
+      3
+    ],
+    "transl": [
+      360,
+      3
+    ]
+  },
+  "nan_inf_counts": {
+    "body_pose": 0,
+    "betas": 0,
+    "global_orient": 0,
+    "transl": 0
+  },
+  "pelvis_height_y_min_m": 0.5336,
+  "pelvis_height_y_max_m": 1.0711,
+  "pelvis_height_y_mean_m": 0.7955,
+  "left_foot_height_std_m": 0.0722,
+  "right_foot_height_std_m": 0.0877,
+  "min_foot_height_y_m": 0.0249,
+  "pelvis_speed_max_m_s": 1.5733,
+  "pelvis_speed_p99_m_s": 1.3547,
+  "body_pose_vel_max_rad_s": 14.5036,
+  "body_pose_vel_p99_rad_s": 12.8383,
+  "betas_frame0": [
+    -0.6897,
+    -0.1959,
+    -0.29,
+    0.0844,
+    0.8359,
+    -0.0114,
+    -0.1756,
+    -0.1114,
+    0.202,
+    -0.2089
+  ],
+  "inference_time_s": 0.74
+}

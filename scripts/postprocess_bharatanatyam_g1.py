@@ -129,6 +129,7 @@ def main():
     parser.add_argument("--out_50hz_npz", type=str, required=True)
     parser.add_argument("--out_audit_json", type=str, required=True)
     parser.add_argument("--ramp_sec", type=float, default=1.0)
+    parser.add_argument("--outro_sec", type=float, default=0.0, help="Optional closing Samapada hold duration (s)")
     parser.add_argument("--limit_margin", type=float, default=0.02)
     args = parser.parse_args()
 
@@ -180,10 +181,13 @@ def main():
     # Note: with ramp=1.0s (50 frames) and 960 rows at 30 Hz, nablapo's t_out has
     # np.arange(0.0, (960-1)/30.0, 0.02) = 1599 frames (0.00 .. 31.96s), so dance frames are 1549 (0.00 .. 30.96s)
     n_ramp_30 = int(round(args.ramp_sec * 30.0))
-    n_total_30 = n_ramp_30 + n_in
+    n_outro_30 = int(round(args.outro_sec * 30.0))
+    n_total_30 = n_ramp_30 + n_in + n_outro_30
     t_total_50 = np.arange(0.0, (n_total_30 - 1) / 30.0, 1.0 / fps_out)
     n_ramp_50 = int(round(args.ramp_sec * fps_out))
-    t_dance_50 = t_total_50[n_ramp_50:] - args.ramp_sec
+    n_outro_50 = int(round(args.outro_sec * fps_out))
+    n_dance_50_len = len(t_total_50) - n_ramp_50 - n_outro_50
+    t_dance_50 = t_total_50[n_ramp_50 : n_ramp_50 + n_dance_50_len] - args.ramp_sec
     t_dance_50 = np.clip(t_dance_50, 0.0, t_end)
 
     cs_pos = CubicSpline(t_in, root_pos_sm, axis=0)
@@ -290,10 +294,40 @@ def main():
         zf, _, _ = foot_min_z(m, d, foot_ids)
         ramp_pos[f, 2] -= zf
 
-    # Concatenate full 50 Hz trajectory
-    full_pos_50 = np.concatenate([ramp_pos, dance_pos_50], axis=0)
-    full_rot_50 = unwrap_quats(np.concatenate([ramp_rot, dance_rot_50], axis=0))
-    full_dof_50 = np.concatenate([ramp_dof, dance_dof_50], axis=0)
+    # Concatenate full 50 Hz trajectory (with optional closing Samapada hold)
+    if n_outro_50 > 0:
+        q_end_rot = yaw_only_quat_wxyz(dance_rot_50[-1])
+        d.qpos[:3] = [0.0, 0.0, 0.80]
+        d.qpos[3:7] = q_end_rot
+        d.qpos[7:] = q0
+        mujoco.mj_kinematics(m, d)
+        z_foot_end, _, _ = foot_min_z(m, d, foot_ids)
+        end_stand_pos = np.array([dance_pos_50[-1, 0], dance_pos_50[-1, 1], 0.80 - z_foot_end], dtype=np.float64)
+
+        # Smooth transition over first 60% of outro into steady hold over final 40%
+        tau_o = np.clip((np.arange(1, n_outro_50 + 1, dtype=np.float64) / float(n_outro_50)) / 0.65, 0.0, 1.0)
+        s_o = 10.0 * tau_o**3 - 15.0 * tau_o**4 + 6.0 * tau_o**5
+        outro_pos = (1.0 - s_o[:, None]) * dance_pos_50[-1:] + s_o[:, None] * end_stand_pos[None, :]
+        outro_dof = (1.0 - s_o[:, None]) * dance_dof_50[-1:] + s_o[:, None] * q0[None, :]
+        slerp_outro = Slerp(
+            [0.0, 1.0],
+            R.from_quat(np.stack([dance_rot_50[-1, [1, 2, 3, 0]], q_end_rot[[1, 2, 3, 0]]])),
+        )
+        outro_rot = unwrap_quats(slerp_outro(s_o).as_quat()[:, [3, 0, 1, 2]])
+        for f in range(n_outro_50):
+            d.qpos[:3] = outro_pos[f]
+            d.qpos[3:7] = outro_rot[f]
+            d.qpos[7:] = outro_dof[f]
+            mujoco.mj_kinematics(m, d)
+            zf, _, _ = foot_min_z(m, d, foot_ids)
+            outro_pos[f, 2] -= zf
+        full_pos_50 = np.concatenate([ramp_pos, dance_pos_50, outro_pos], axis=0)
+        full_rot_50 = unwrap_quats(np.concatenate([ramp_rot, dance_rot_50, outro_rot], axis=0))
+        full_dof_50 = np.concatenate([ramp_dof, dance_dof_50, outro_dof], axis=0)
+    else:
+        full_pos_50 = np.concatenate([ramp_pos, dance_pos_50], axis=0)
+        full_rot_50 = unwrap_quats(np.concatenate([ramp_rot, dance_rot_50], axis=0))
+        full_dof_50 = np.concatenate([ramp_dof, dance_dof_50], axis=0)
     full_qpos_50 = np.concatenate([full_pos_50, full_rot_50, full_dof_50], axis=1)
 
     # 6. Self-collision audit (and minimal clearance adjustment if arms penetrate torso/pelvis > 5mm)

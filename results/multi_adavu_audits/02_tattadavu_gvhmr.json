@@ -1,0 +1,53 @@
+{
+  "video": "/u/samarth0710/bharatanatyam_g1/work/multi_adavu/cfr/02_tattadavu.mp4",
+  "num_frames": 480,
+  "fps": 30.0,
+  "duration_s": 16.0,
+  "shapes": {
+    "body_pose": [
+      480,
+      63
+    ],
+    "betas": [
+      480,
+      10
+    ],
+    "global_orient": [
+      480,
+      3
+    ],
+    "transl": [
+      480,
+      3
+    ]
+  },
+  "nan_inf_counts": {
+    "body_pose": 0,
+    "betas": 0,
+    "global_orient": 0,
+    "transl": 0
+  },
+  "pelvis_height_y_min_m": 0.8406,
+  "pelvis_height_y_max_m": 0.9062,
+  "pelvis_height_y_mean_m": 0.8639,
+  "left_foot_height_std_m": 0.0349,
+  "right_foot_height_std_m": 0.0365,
+  "min_foot_height_y_m": -0.0006,
+  "pelvis_speed_max_m_s": 0.3839,
+  "pelvis_speed_p99_m_s": 0.3464,
+  "body_pose_vel_max_rad_s": 10.3832,
+  "body_pose_vel_p99_rad_s": 8.9658,
+  "betas_frame0": [
+    -1.0677,
+    0.39,
+    1.0838,
+    0.8741,
+    0.206,
+    -0.8009,
+    -0.298,
+    -1.2889,
+    -0.8964,
+    -0.0107
+  ],
+  "inference_time_s": 0.78
+}

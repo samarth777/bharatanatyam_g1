@@ -1,0 +1,43 @@
+{
+  "robot_model": "unitree_g1_with_hands (43 DoF: 29 body + 14 Dex3-1 hand joints)",
+  "total_frames_50hz": 1599,
+  "hasta_distribution_pct": {
+    "Anjali": 7.3,
+    "Pataka": 0.0,
+    "Alapadma": 53.2,
+    "Tripataka": 27.0,
+    "Shikhara": 12.6
+  },
+  "hasta_presets": {
+    "Anjali": "Palms-together Namaskaram greeting (flat extended fingers, thumb aligned)",
+    "Pataka": "Flag \u2014 fingers straight & unified, thumb tucked slightly across palm (Natyarambhe)",
+    "Alapadma": "Bloomed Lotus \u2014 flared open palm with graded finger curvature & abducted thumb",
+    "Tripataka": "Three parts of a flag \u2014 index extended, middle flexed, thumb tucked",
+    "Shikhara": "Spire \u2014 closed fist (index & middle curled) with thumb raised upright"
+  },
+  "dex3_vs_hastabench_expressiveness": {
+    "dex3_dof_per_hand": 7,
+    "dex3_fingers": [
+      "thumb (3 DoF)",
+      "index (2 DoF)",
+      "middle (2 DoF)"
+    ],
+    "hastabench_human_dof_per_hand": 21,
+    "representable_asamyuta_on_dex3": [
+      "Pataka (flat open palm)",
+      "Anjali / Samyuta Namaskaram (palms together)",
+      "Shikhara (closed fist + raised thumb)",
+      "Mushti (closed fist)",
+      "Suchi (index extended, middle curled)",
+      "Kartarimukha / Tripataka approximation (index-middle split)",
+      "Alapadma approximation (abducted graded spread)"
+    ],
+    "unrepresentable_without_5finger_hand": [
+      "Mayura (requires ring finger + thumb tip contact)",
+      "Simhamukha (requires middle + ring + thumb contact with index/pinky raised)",
+      "Mrigashirsha (requires thumb + pinky extended, 3 middle fingers folded)",
+      "Hamsapaksha / Tamrachuda / Trishula (requires distinct ring & pinky articulation)"
+    ],
+    "recommendation": "Unitree G1 Dex3-1 (3-finger, 7-DoF) captures ~7/28 core Abhinaya Darpana nritta hastas cleanly; full 28-hasta HastaBench parity requires retrofitting G1 wrists with 5-finger dexterous hands (e.g., Inspire RH56DFX or Shadow/Ability hands) while keeping NablaMimic's 29-DoF whole-body controller unchanged."
+  }
+}

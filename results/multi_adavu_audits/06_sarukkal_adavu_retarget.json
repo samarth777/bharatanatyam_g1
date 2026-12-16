@@ -1,0 +1,669 @@
+{
+  "source_frames_30hz": 360,
+  "ramp_sec": 1.0,
+  "exported_csv_rows_30hz": 405,
+  "processed_frames_50hz": 674,
+  "duration_50hz_s": 13.48,
+  "foot_min_z_stats_m": {
+    "min": -0.00253,
+    "p05": -0.0,
+    "median": 0.01328,
+    "max": 0.13366,
+    "left_max": 0.13901,
+    "right_max": 0.16389
+  },
+  "root_z_stats_m": {
+    "min": 0.4191,
+    "mean": 0.6365,
+    "max": 0.7882
+  },
+  "max_joint_vel_rad_s": 26.513,
+  "p99_joint_vel_rad_s": 5.559,
+  "top_saturated_joints": [
+    {
+      "joint": "right_ankle_pitch_joint",
+      "safe_2pct_sat_pct": 38.06,
+      "hard_limit_sat_pct": 10.68
+    },
+    {
+      "joint": "left_ankle_roll_joint",
+      "safe_2pct_sat_pct": 25.71,
+      "hard_limit_sat_pct": 9.02
+    },
+    {
+      "joint": "left_ankle_pitch_joint",
+      "safe_2pct_sat_pct": 22.37,
+      "hard_limit_sat_pct": 8.68
+    },
+    {
+      "joint": "right_shoulder_roll_joint",
+      "safe_2pct_sat_pct": 14.36,
+      "hard_limit_sat_pct": 5.51
+    },
+    {
+      "joint": "waist_pitch_joint",
+      "safe_2pct_sat_pct": 12.35,
+      "hard_limit_sat_pct": 0.0
+    },
+    {
+      "joint": "left_shoulder_roll_joint",
+      "safe_2pct_sat_pct": 6.84,
+      "hard_limit_sat_pct": 0.67
+    },
+    {
+      "joint": "waist_roll_joint",
+      "safe_2pct_sat_pct": 0.33,
+      "hard_limit_sat_pct": 0.0
+    },
+    {
+      "joint": "left_hip_pitch_joint",
+      "safe_2pct_sat_pct": 0.0,
+      "hard_limit_sat_pct": 0.0
+    },
+    {
+      "joint": "left_hip_roll_joint",
+      "safe_2pct_sat_pct": 0.0,
+      "hard_limit_sat_pct": 0.0
+    },
+    {
+      "joint": "left_hip_yaw_joint",
+      "safe_2pct_sat_pct": 0.0,
+      "hard_limit_sat_pct": 0.0
+    }
+  ],
+  "self_collision_before": {
+    "frames_with_self_collision_gt_1mm": 0,
+    "total_frames": 674,
+    "worst_penetration_mm": 0.0,
+    "pairs": {}
+  },
+  "self_collision_clearance_applied": false,
+  "self_collision_after": {
+    "frames_with_self_collision_gt_1mm": 0,
+    "total_frames": 674,
+    "worst_penetration_mm": 0.0,
+    "pairs": {}
+  },
+  "per_joint_audit": {
+    "left_hip_pitch_joint": {
+      "xml_range_rad": [
+        -2.5307,
+        2.8798
+      ],
+      "safe_range_rad": [
+        -2.4225,
+        2.7716
+      ],
+      "raw_min_max_rad": [
+        -1.5786,
+        -0.1999
+      ],
+      "clamped_min_max_rad": [
+        -1.5786,
+        -0.1999
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_hip_roll_joint": {
+      "xml_range_rad": [
+        -0.5236,
+        2.9671
+      ],
+      "safe_range_rad": [
+        -0.4538,
+        2.8973
+      ],
+      "raw_min_max_rad": [
+        -0.1861,
+        0.5043
+      ],
+      "clamped_min_max_rad": [
+        -0.1861,
+        0.5043
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_hip_yaw_joint": {
+      "xml_range_rad": [
+        -2.7576,
+        2.7576
+      ],
+      "safe_range_rad": [
+        -2.6473,
+        2.6473
+      ],
+      "raw_min_max_rad": [
+        -0.2074,
+        0.3885
+      ],
+      "clamped_min_max_rad": [
+        -0.2074,
+        0.3885
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_knee_joint": {
+      "xml_range_rad": [
+        -0.0873,
+        2.8798
+      ],
+      "safe_range_rad": [
+        -0.0279,
+        2.8205
+      ],
+      "raw_min_max_rad": [
+        0.4984,
+        2.5365
+      ],
+      "clamped_min_max_rad": [
+        0.4984,
+        2.5365
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_ankle_pitch_joint": {
+      "xml_range_rad": [
+        -0.8727,
+        0.5236
+      ],
+      "safe_range_rad": [
+        -0.8447,
+        0.4957
+      ],
+      "raw_min_max_rad": [
+        -0.877,
+        0.2032
+      ],
+      "clamped_min_max_rad": [
+        -0.8447,
+        0.2032
+      ],
+      "hard_limit_saturation_pct": 8.68,
+      "safe_margin_saturation_pct": 22.37
+    },
+    "left_ankle_roll_joint": {
+      "xml_range_rad": [
+        -0.2618,
+        0.2618
+      ],
+      "safe_range_rad": [
+        -0.2513,
+        0.2513
+      ],
+      "raw_min_max_rad": [
+        -0.2118,
+        0.2714
+      ],
+      "clamped_min_max_rad": [
+        -0.2118,
+        0.2513
+      ],
+      "hard_limit_saturation_pct": 9.02,
+      "safe_margin_saturation_pct": 25.71
+    },
+    "right_hip_pitch_joint": {
+      "xml_range_rad": [
+        -2.5307,
+        2.8798
+      ],
+      "safe_range_rad": [
+        -2.4225,
+        2.7716
+      ],
+      "raw_min_max_rad": [
+        -1.5788,
+        0.0637
+      ],
+      "clamped_min_max_rad": [
+        -1.5788,
+        0.0637
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_hip_roll_joint": {
+      "xml_range_rad": [
+        -2.9671,
+        0.5236
+      ],
+      "safe_range_rad": [
+        -2.8973,
+        0.4538
+      ],
+      "raw_min_max_rad": [
+        -0.784,
+        0.091
+      ],
+      "clamped_min_max_rad": [
+        -0.784,
+        0.091
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_hip_yaw_joint": {
+      "xml_range_rad": [
+        -2.7576,
+        2.7576
+      ],
+      "safe_range_rad": [
+        -2.6473,
+        2.6473
+      ],
+      "raw_min_max_rad": [
+        -0.3988,
+        0.2003
+      ],
+      "clamped_min_max_rad": [
+        -0.3988,
+        0.2003
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_knee_joint": {
+      "xml_range_rad": [
+        -0.0873,
+        2.8798
+      ],
+      "safe_range_rad": [
+        -0.0279,
+        2.8205
+      ],
+      "raw_min_max_rad": [
+        0.4275,
+        2.7082
+      ],
+      "clamped_min_max_rad": [
+        0.4275,
+        2.7082
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_ankle_pitch_joint": {
+      "xml_range_rad": [
+        -0.8727,
+        0.5236
+      ],
+      "safe_range_rad": [
+        -0.8447,
+        0.4957
+      ],
+      "raw_min_max_rad": [
+        -0.8792,
+        0.1069
+      ],
+      "clamped_min_max_rad": [
+        -0.8447,
+        0.1069
+      ],
+      "hard_limit_saturation_pct": 10.68,
+      "safe_margin_saturation_pct": 38.06
+    },
+    "right_ankle_roll_joint": {
+      "xml_range_rad": [
+        -0.2618,
+        0.2618
+      ],
+      "safe_range_rad": [
+        -0.2513,
+        0.2513
+      ],
+      "raw_min_max_rad": [
+        -0.247,
+        0.2377
+      ],
+      "clamped_min_max_rad": [
+        -0.247,
+        0.2377
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "waist_yaw_joint": {
+      "xml_range_rad": [
+        -2.618,
+        2.618
+      ],
+      "safe_range_rad": [
+        -2.5133,
+        2.5133
+      ],
+      "raw_min_max_rad": [
+        -0.2565,
+        0.4088
+      ],
+      "clamped_min_max_rad": [
+        -0.2565,
+        0.4088
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "waist_roll_joint": {
+      "xml_range_rad": [
+        -0.52,
+        0.52
+      ],
+      "safe_range_rad": [
+        -0.4992,
+        0.4992
+      ],
+      "raw_min_max_rad": [
+        -0.3424,
+        0.5008
+      ],
+      "clamped_min_max_rad": [
+        -0.3424,
+        0.4992
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.33
+    },
+    "waist_pitch_joint": {
+      "xml_range_rad": [
+        -0.52,
+        0.52
+      ],
+      "safe_range_rad": [
+        -0.4992,
+        0.4992
+      ],
+      "raw_min_max_rad": [
+        -0.5194,
+        0.4316
+      ],
+      "clamped_min_max_rad": [
+        -0.4992,
+        0.4316
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 12.35
+    },
+    "left_shoulder_pitch_joint": {
+      "xml_range_rad": [
+        -3.0892,
+        2.6704
+      ],
+      "safe_range_rad": [
+        -2.974,
+        2.5552
+      ],
+      "raw_min_max_rad": [
+        -2.7869,
+        1.0341
+      ],
+      "clamped_min_max_rad": [
+        -2.7869,
+        1.0341
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_shoulder_roll_joint": {
+      "xml_range_rad": [
+        -1.5882,
+        2.2515
+      ],
+      "safe_range_rad": [
+        -1.5114,
+        2.1747
+      ],
+      "raw_min_max_rad": [
+        0.4085,
+        2.252
+      ],
+      "clamped_min_max_rad": [
+        0.4085,
+        2.1747
+      ],
+      "hard_limit_saturation_pct": 0.67,
+      "safe_margin_saturation_pct": 6.84
+    },
+    "left_shoulder_yaw_joint": {
+      "xml_range_rad": [
+        -2.618,
+        2.618
+      ],
+      "safe_range_rad": [
+        -2.5133,
+        2.5133
+      ],
+      "raw_min_max_rad": [
+        -1.4567,
+        1.2295
+      ],
+      "clamped_min_max_rad": [
+        -1.4567,
+        1.2295
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_elbow_joint": {
+      "xml_range_rad": [
+        -1.0472,
+        2.0944
+      ],
+      "safe_range_rad": [
+        -0.9844,
+        2.0316
+      ],
+      "raw_min_max_rad": [
+        -0.5481,
+        1.7264
+      ],
+      "clamped_min_max_rad": [
+        -0.5481,
+        1.7264
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_wrist_roll_joint": {
+      "xml_range_rad": [
+        -1.9722,
+        1.9722
+      ],
+      "safe_range_rad": [
+        -1.8933,
+        1.8933
+      ],
+      "raw_min_max_rad": [
+        -0.3425,
+        0.736
+      ],
+      "clamped_min_max_rad": [
+        -0.3425,
+        0.736
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_wrist_pitch_joint": {
+      "xml_range_rad": [
+        -1.6144,
+        1.6144
+      ],
+      "safe_range_rad": [
+        -1.5499,
+        1.5499
+      ],
+      "raw_min_max_rad": [
+        -0.4605,
+        0.1944
+      ],
+      "clamped_min_max_rad": [
+        -0.4605,
+        0.1944
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "left_wrist_yaw_joint": {
+      "xml_range_rad": [
+        -1.6144,
+        1.6144
+      ],
+      "safe_range_rad": [
+        -1.5499,
+        1.5499
+      ],
+      "raw_min_max_rad": [
+        -0.3175,
+        0.6715
+      ],
+      "clamped_min_max_rad": [
+        -0.3175,
+        0.6715
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_shoulder_pitch_joint": {
+      "xml_range_rad": [
+        -3.0892,
+        2.6704
+      ],
+      "safe_range_rad": [
+        -2.974,
+        2.5552
+      ],
+      "raw_min_max_rad": [
+        -2.9388,
+        1.2063
+      ],
+      "clamped_min_max_rad": [
+        -2.9388,
+        1.2063
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_shoulder_roll_joint": {
+      "xml_range_rad": [
+        -2.2515,
+        1.5882
+      ],
+      "safe_range_rad": [
+        -2.1747,
+        1.5114
+      ],
+      "raw_min_max_rad": [
+        -2.264,
+        -0.2537
+      ],
+      "clamped_min_max_rad": [
+        -2.1747,
+        -0.2537
+      ],
+      "hard_limit_saturation_pct": 5.51,
+      "safe_margin_saturation_pct": 14.36
+    },
+    "right_shoulder_yaw_joint": {
+      "xml_range_rad": [
+        -2.618,
+        2.618
+      ],
+      "safe_range_rad": [
+        -2.5133,
+        2.5133
+      ],
+      "raw_min_max_rad": [
+        -1.3436,
+        1.4152
+      ],
+      "clamped_min_max_rad": [
+        -1.3436,
+        1.4152
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_elbow_joint": {
+      "xml_range_rad": [
+        -1.0472,
+        2.0944
+      ],
+      "safe_range_rad": [
+        -0.9844,
+        2.0316
+      ],
+      "raw_min_max_rad": [
+        -0.664,
+        1.6702
+      ],
+      "clamped_min_max_rad": [
+        -0.664,
+        1.6702
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_wrist_roll_joint": {
+      "xml_range_rad": [
+        -1.9722,
+        1.9722
+      ],
+      "safe_range_rad": [
+        -1.8933,
+        1.8933
+      ],
+      "raw_min_max_rad": [
+        -0.3198,
+        1.3149
+      ],
+      "clamped_min_max_rad": [
+        -0.3198,
+        1.3149
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_wrist_pitch_joint": {
+      "xml_range_rad": [
+        -1.6144,
+        1.6144
+      ],
+      "safe_range_rad": [
+        -1.5499,
+        1.5499
+      ],
+      "raw_min_max_rad": [
+        -0.2767,
+        0.1142
+      ],
+      "clamped_min_max_rad": [
+        -0.2767,
+        0.1142
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    },
+    "right_wrist_yaw_joint": {
+      "xml_range_rad": [
+        -1.6144,
+        1.6144
+      ],
+      "safe_range_rad": [
+        -1.5499,
+        1.5499
+      ],
+      "raw_min_max_rad": [
+        -0.4616,
+        0.311
+      ],
+      "clamped_min_max_rad": [
+        -0.4616,
+        0.311
+      ],
+      "hard_limit_saturation_pct": 0.0,
+      "safe_margin_saturation_pct": 0.0
+    }
+  }
+}

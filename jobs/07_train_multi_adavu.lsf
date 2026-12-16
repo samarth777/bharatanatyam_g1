@@ -1,0 +1,29 @@
+#!/bin/bash
+#BSUB -J train_multi_adavu
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -R "span[hosts=1] select[hname!='cccxc712' && hname!='cccxc709']"
+#BSUB -R "rusage[mem=64]"
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -W 1:30
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/07_train_multi_adavu.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/07_train_multi_adavu.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+source "$WORK_DIR/venvs/nablamimic/bin/activate"
+cd "$WORK_DIR"
+
+echo "[$(date -u +%FT%TZ)] Track 2: Training Unified 7-Clip Multi-Adavu Bharatanatyam Policy on $(hostname)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+rm -rf "$WORK_DIR/runs/multi_adavu_unified"
+
+nablapo-train "$WORK_DIR/configs/multi_adavu_tracking.toml" \
+  --out "$WORK_DIR/runs/multi_adavu_unified" \
+  --set run.seed=0
+
+echo "[$(date -u +%FT%TZ)] Running official nablapo-eval across all 7 adavu clips..."
+nablapo-eval "$WORK_DIR/runs/multi_adavu_unified" --protocol lafan1_nominal_origin
+
+echo "[$(date -u +%FT%TZ)] Unified Multi-Adavu training & eval complete!"
