@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NatyaMimic — Bharatanatyam Humanoid Dance on Unitree G1 via NablaMimic</title>
+  <meta name="description" content="End-to-end monocular-video-to-physics-policy pipeline for classical Bharatanatyam humanoid dance on the 29-DoF Unitree G1 using GVHMR, GMR, and NablaMimic on NVIDIA H100." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f3f0e9;
+      --ink: #171717;
+      --ink-muted: #525252;
+      --ink-subtle: #737373;
+      --border: #e5e0d5;
+      --accent: #9b1b30;        /* Bharatanatyam kumkum crimson */
+      --accent-soft: #f9ecef;
+      --gold: #b07d2b;          /* Temple silk gold */
+      --teal: #0f766e;          /* Physics sim highlight */
+      --blue: #1d4ed8;          /* Kinematic ref highlight */
+      --shadow: 0 1px 2px rgba(23, 23, 23, 0.04), 0 8px 24px rgba(23, 23, 23, 0.05);
+      --radius: 12px;
+      --max-w: 1060px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Container & Sections */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    section {
+      padding: 3.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 3.5rem 0 2.75rem;
+      text-align: center;
+    }
+    .venue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.15rem;
+    }
+    h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(2rem, 4.4vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 900px;
+      margin: 0 auto 0.9rem;
+    }
+    .subtitle {
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      color: var(--ink-muted);
+      max-width: 780px;
+      margin: 0 auto 1.35rem;
+    }
+    .authors {
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+    }
+    .authors a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-subtle); }
+    .authors a:hover { color: var(--accent); border-color: var(--accent); }
+    .affil {
+      font-size: 0.86rem;
+      color: var(--ink-subtle);
+      margin-bottom: 1.65rem;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 2.25rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1rem;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--ink-subtle);
+      margin-top: 0.2rem;
+    }
+
+    /* Video Switcher */
+    .video-shell {
+      background: #0d1117;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(13, 17, 23, 0.18);
+      border: 1px solid #22272e;
+    }
+    .video-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.7rem 0.9rem;
+      background: #161b22;
+      border-bottom: 1px solid #2b313a;
+    }
+    .video-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #9ca3af;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .video-tab:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+    .video-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .video-shell video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d1117;
+    }
+    .video-caption {
+      padding: 0.75rem 1rem;
+      background: #161b22;
+      color: #cbd5e1;
+      font-size: 0.83rem;
+      text-align: left;
+      border-top: 1px solid #2b313a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .video-caption strong { color: #ffffff; }
+
+    /* Headings */
+    h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.85rem;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+    .lead {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.4rem;
+      max-width: 860px;
+    }
+
+    /* Two-col & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .figure-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .figure-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .figure-card figcaption {
+      padding: 0.75rem 1rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Pipeline SVG Box */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 0.68rem 0.8rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    tr:last-child td { border-bottom: none; }
+    tr.winner-row { background: #f3fbf8; font-weight: 600; }
+    .badge-win {
+      display: inline-block;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.68rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Charts */
+    .chart-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .chart-sub {
+      font-size: 0.79rem;
+      color: var(--ink-subtle);
+      margin-bottom: 0.85rem;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 56px;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+    }
+    .bar-name {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .bar-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    /* Code / BibTeX */
+    pre {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .copy-btn {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    ul.clean-list {
+      padding-left: 1.15rem;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+    ul.clean-list li { margin-bottom: 0.45rem; }
+    ul.clean-list strong { color: var(--ink); }
+
+    footer {
+      padding: 2.25rem 0 3rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-subtle);
+    }
+    footer a { color: var(--ink-muted); }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a href="#" class="brand">Natya<span>Mimic</span></a>
+      <nav class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#results">3-Seed Results</a>
+        <a href="#biomechanics">Biomechanics</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="venue-pill">Humanoid Whole-Body Control &middot; Unitree G1 29-DoF &middot; NablaMimic</div>
+      <h1>NatyaMimic: Physics-Based Bharatanatyam Humanoid Dance on Unitree G1</h1>
+      <p class="subtitle">
+        An end-to-end monocular-video-to-physics-policy pipeline combining <strong>GVHMR</strong>, <strong>headless GMR</strong>, Bharatanatyam-aware kinematic postprocessing, and <strong>NablaMimic</strong> differentiable physics on an IBM Spectrum LSF NVIDIA H100 cluster with exact 50 Hz audio-visual rhythm sync.
+      </p>
+      <div class="authors">
+        <a href="https://github.com/samarth777" target="_blank" rel="noopener">Samarth</a>
+      </div>
+      <div class="affil">
+        Trained on 3&times; NVIDIA H100 80GB HBM3 (<code>sm_90</code>) &middot; Evaluated deterministically on MuJoCo Warp (<code>lafan1_nominal_origin</code>)
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/samarth777/bharatanatyam_g1" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub Repository
+        </a>
+        <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/PIPELINE.md" target="_blank" rel="noopener">Technical Pipeline</a>
+        <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/BIOMECHANICS.md" target="_blank" rel="noopener">Biomechanics Report</a>
+        <a class="btn" href="data/eval_metrics.json" target="_blank" rel="noopener">Eval Metrics JSON</a>
+        <a class="btn" href="#bibtex">Cite / BibTeX</a>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val accent">0.9638</div>
+          <div class="kpi-label">Normalized Return</div>
+          <div class="kpi-sub">Winning Seed 2 &middot; 21.2 min on 1&times; H100</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val teal">0 / 3 Falls</div>
+          <div class="kpi-label">100% Clip Completion</div>
+          <div class="kpi-sub">All 3 seeds complete 1,599 frames (31.98 s)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">1.34 cm</div>
+          <div class="kpi-label">Root-Rel Body MPJPE</div>
+          <div class="kpi-sub">3.67 cm global MPJPE &middot; 6.18 cm final drift</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">+26.7 ms</div>
+          <div class="kpi-label">Beat-to-Stamp Lag</div>
+          <div class="kpi-sub">97–100% stamps matched to mridangam beats</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VIDEO SHOWCASE -->
+      <div class="video-shell">
+        <div class="video-tabs" role="tablist">
+          <button class="video-tab active" data-src="media/final_3panel.mp4" data-poster="media/final_3panel_araimandi.jpg" data-cap="<strong>3-Panel Final Showcase (1080p, 50 fps, audio-synced):</strong> Left: Original Tisra Alarippu dancer &middot; Center: Retargeted G1 kinematic reference &middot; Right: Winning Seed 2 closed-loop physics policy in MuJoCo Warp (0 falls, 0.9638 return).">
+            3-Panel Final Showcase (Audio)
+          </button>
+          <button class="video-tab" data-src="media/policy_sim_1080p.mp4" data-poster="media/final_3panel_natyarambhe.jpg" data-cap="<strong>Standalone 1080p Physics Simulation (Seed 2):</strong> Deterministic MuJoCo Warp rollout (50 Hz PD control, 4&times;5 ms substeps, zero action noise) muxed 1:1 with padded 48 kHz lossless audio.">
+            Physics Policy Only (1080p)
+          </button>
+          <button class="video-tab" data-src="media/kinematic_preview.mp4" data-poster="media/preview_araimandi.jpg" data-cap="<strong>Phase 2 Kinematic Verification Preview:</strong> Side-by-side comparison verifying GMR retargeting, Savitzky-Golay smoothing, 2% joint-limit safety clamping, FK ground alignment, and 1.0 s Samapada ramp prior to RL training.">
+            Phase 2 Kinematic Preview
+          </button>
+        </div>
+        <video id="main-video" controls playsinline preload="metadata" poster="media/final_3panel_araimandi.jpg">
+          <source src="media/final_3panel.mp4" type="video/mp4" />
+        </video>
+        <div class="video-caption">
+          <span id="video-cap"><strong>3-Panel Final Showcase (1080p, 50 fps, audio-synced):</strong> Left: Original Tisra Alarippu dancer &middot; Center: Retargeted G1 kinematic reference &middot; Right: Winning Seed 2 closed-loop physics policy in MuJoCo Warp (0 falls, 0.9638 return).</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #94a3b8;">1920&times;1080 &middot; 50 fps &middot; Sound On</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABSTRACT & KEYFRAMES -->
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p class="lead">
+        Classical Indian <strong>Bharatanatyam</strong> presents a demanding benchmark for humanoid whole-body control: sustained deep turned-out half-squats (<em>araimandi</em>), sharp percussive foot stamps (<em>tattadavu</em>) locked to <em>mridangam</em> and <em>nattuvangam</em> rhythms, abrupt single-stance transitions, and midline <em>Anjali</em> hand mudras. <strong>NatyaMimic</strong> builds a fully reproducible, headless, cluster-native pipeline that extracts 3D SMPL-X motion from a 31-second monocular <em>Tisra Alarippu</em> finale via <strong>GVHMR</strong>, retargets it to the 29-DoF <strong>Unitree G1</strong> via patched headless <strong>GMR</strong>, enforces physical feasibility (joint limits, Menagerie FK floor contact, hand-clearance, and a 1.0 s minimum-jerk <em>Samapada</em> startup ramp), and trains whole-body tracking policies with <strong>NablaMimic</strong> (<code>NablaEngine 1.0.5</code> on <code>sm_90</code>). Across a parallel 3-seed sweep (~21 min per seed on 1&times; H100 80GB), every seed completes the full 31.98 s dance deterministically in MuJoCo Warp with <strong>zero falls</strong>, achieving <strong>0.9638</strong> normalized return, <strong>0.0449 rad (2.57&deg;)</strong> mean joint error, <strong>1.34 cm</strong> root-relative MPJPE, and <strong>+13–32 ms</strong> median signed beat-to-stamp latency.
+      </p>
+      <div class="grid-2">
+        <figure class="figure-card">
+          <img src="media/final_3panel_araimandi.jpg" alt="Deep Araimandi 3-panel comparison at t=5.0s" loading="lazy" />
+          <figcaption><strong>t = 5.00 s (Frame 250) — Deep <em>Araimandi</em> Half-Squat:</strong> Closed-loop physics policy (right) maintains dynamic balance in a low turned-out squat (<code>root_z ≈ 0.55 m</code>) matching the kinematic target (center) and human dancer (left).</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="media/final_3panel_natyarambhe.jpg" alt="Natyarambhe arm extension 3-panel comparison at t=15.0s" loading="lazy" />
+          <figcaption><strong>t = 15.00 s (Frame 750) — <em>Natyarambhe</em> &amp; Wide Stance:</strong> Crisp horizontal arm extension and chest-level elbow bend tracked at 50 Hz with <code>3.18 cm</code> mean root error and zero floor penetration.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="pipeline">
+      <h2>End-to-End Pipeline &amp; Audio-Visual Sync</h2>
+      <p class="lead">
+        Every upstream contract was verified directly from source code before running compute jobs. In particular, inspecting <code>nablapo/tasks/tracking/motion.py</code> revealed that <code>load_lafan1()</code> assumes <code>fps_in = 30.0</code> when resampling CSVs to <code>50.0 Hz</code>; exporting a 960-row 30.0 Hz CSV (<code>30</code> ramp + <code>930</code> dance frames, <code>xyzw</code> root quaternion) guarantees exact <code>0.000 ms</code> drift against the 1.0 s padded audio track.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 1000 155" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NatyaMimic end-to-end pipeline diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#737373" />
+            </marker>
+          </defs>
+          <!-- Boxes -->
+          <g font-family="Inter, sans-serif">
+            <rect x="8" y="28" width="142" height="92" rx="10" fill="#f3f0e9" stroke="#d6cfc2" />
+            <text x="79" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#9b1b30">LOGIN NODE</text>
+            <text x="79" y="74" text-anchor="middle" font-size="12" font-weight="600" fill="#171717">Video + Audio</text>
+            <text x="79" y="92" text-anchor="middle" font-size="10" fill="#525252">30.0fps CFR (930f)</text>
+            <text x="79" y="106" text-anchor="middle" font-size="10" fill="#525252">48kHz +1.0s WAV</text>
+
+            <line x1="150" y1="74" x2="176" y2="74" stroke="#737373" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="178" y="28" width="142" height="92" rx="10" fill="#ffffff" stroke="#d6cfc2" />
+            <text x="249" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">PHASE 1 (H100)</text>
+            <text x="249" y="74" text-anchor="middle" font-size="12" font-weight="600" fill="#171717">GVHMR</text>
+            <text x="249" y="92" text-anchor="middle" font-size="10" fill="#525252">Static-Cam SMPL-X</text>
+            <text x="249" y="106" text-anchor="middle" font-size="10" fill="#525252">1.41s &middot; 0 NaNs</text>
+
+            <line x1="320" y1="74" x2="346" y2="74" stroke="#737373" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="348" y="28" width="154" height="92" rx="10" fill="#ffffff" stroke="#d6cfc2" />
+            <text x="425" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">PHASE 2 (H100)</text>
+            <text x="425" y="74" text-anchor="middle" font-size="12" font-weight="600" fill="#171717">Headless GMR + PP</text>
+            <text x="425" y="92" text-anchor="middle" font-size="10" fill="#525252">2% Limits &middot; FK z=0</text>
+            <text x="425" y="106" text-anchor="middle" font-size="10" fill="#525252">1s Ramp &middot; 960&times;36 CSV</text>
+
+            <line x1="502" y1="74" x2="528" y2="74" stroke="#737373" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="530" y="28" width="212" height="92" rx="10" fill="#f9ecef" stroke="#9b1b30" stroke-width="1.5" />
+            <text x="636" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#9b1b30">PHASE 3 (3&times; H100 PARALLEL)</text>
+            <text x="636" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#171717">NablaMimic Training</text>
+            <text x="636" y="92" text-anchor="middle" font-size="10" fill="#525252">NablaEngine sm_90 &middot; 2048 Envs</text>
+            <text x="636" y="106" text-anchor="middle" font-size="10" fill="#525252">5k Updates (~21 min / seed)</text>
+
+            <line x1="742" y1="74" x2="768" y2="74" stroke="#737373" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="770" y="28" width="222" height="92" rx="10" fill="#f3fbf8" stroke="#0f766e" stroke-width="1.5" />
+            <text x="881" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">PHASE 4 (H100 + FFMPEG)</text>
+            <text x="881" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#171717">Warp Eval &amp; 1080p Render</text>
+            <text x="881" y="92" text-anchor="middle" font-size="10" fill="#525252">lafan1_nominal_origin &middot; Librosa</text>
+            <text x="881" y="106" text-anchor="middle" font-size="10" fill="#525252">1599f @ 50Hz &middot; 3-Panel MP4</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Upstream Fixes &amp; Physical Feasibility</h3>
+          <ul class="clean-list">
+            <li><strong>Headless GMR Fixes:</strong> Removed interactive GUI viewer, resolved SMPL-X <code>betas</code>/<code>expression</code> batch mismatch, fixed upstream off-by-one bug that dropped frame 0, and derived true dancer height (<code>1.628 m</code>) from the neutral SMPL-X mesh.</li>
+            <li><strong>Jitter-Free Stamp Preservation:</strong> Savitzky-Golay (<code>w=5, p=2</code>) at 30 Hz + CubicSpline/SLERP resampling to 50 Hz preserves crisp <em>tattadavu</em> impacts (max foot lift <code>0.309 m</code> L / <code>0.215 m</code> R).</li>
+            <li><strong>Menagerie FK Ground Alignment:</strong> Rolling stance-foot baseline aligns <code>foot_min_z</code> p05 to <code>0.0000 m</code> (min <code>-0.0020 m</code>), matching <code>nablapo</code>'s internal floor-alignment math.</li>
+            <li><strong>Safe <em>Samapada</em> Startup Ramp:</strong> 1.000 s minimum-jerk blend from G1's default knees-bent <code>q0</code> into frame 0 eliminates episode-start impulse shock.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>IBM Spectrum LSF H100 Engineering</h3>
+          <ul class="clean-list">
+            <li><strong>Pinned GPU &amp; CUDA Parity:</strong> Built <code>NablaEngine 1.0.5</code> once on <code>NVIDIAH10080GBHBM3</code> (<code>sm_90</code>) using CUDA <code>12.9.86</code> matching <code>requirements-lock.txt</code>, and reused across all 3 parallel training seeds.</li>
+            <li><strong>Zero <code>$HOME</code> Cache Pollution:</strong> <code>env/cluster_env.sh</code> redirects JAX, Warp, HuggingFace, Torch, NablaPO, pip, and <code>TMPDIR</code> caches inside <code>$WORK_DIR</code>.</li>
+            <li><strong>Healthy-Node Pinning:</strong> Automated GPU probe identified a wedged CUDA context on <code>cccxc712</code>; all LSF scripts apply <code>select[hname!='cccxc712' &amp;&amp; hname!='cccxc709']</code>.</li>
+            <li><strong>500k+ Physics Steps/sec:</strong> Full 80 GB defaults (<code>2048</code> envs &times; <code>64</code> horizon, continuation starts, origin reference velocity) run at <code>0.255 s/update</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-SEED QUANTITATIVE RESULTS -->
+    <section id="results">
+      <h2>Three-Seed Convergence &amp; Deterministic Evaluation</h2>
+      <p class="lead">
+        All three seeds were trained concurrently on 3&times; H100 80GB GPUs (5,000 updates, ~21.4 min each) and evaluated deterministically (zero action noise, full 1,599-frame rollout from frame 0) under <code>lafan1_nominal_origin</code> in MuJoCo Warp (10 solver iterations, <code>fp32</code> matmuls).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Seed</th>
+              <th>GPU &amp; Best Ckpt</th>
+              <th>Wall Time</th>
+              <th>Falls / Alive</th>
+              <th>Norm. Return</th>
+              <th>Mean / Max Joint Err (rad)</th>
+              <th>Mean Root Err (cm)</th>
+              <th>Final Drift (cm)</th>
+              <th>MPJPE Glob / Rel (cm)</th>
+              <th>Beat-to-Stamp (Abs / Signed)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Seed 0</td>
+              <td>H100 80GB &middot; u3000</td>
+              <td>21.6 m (13.0 m)</td>
+              <td>0 / 100%</td>
+              <td>0.96143</td>
+              <td>0.0496 / 0.6228</td>
+              <td>3.86</td>
+              <td>12.24</td>
+              <td>4.43 / 1.45</td>
+              <td>66.7 / +13.3 ms (35/35)</td>
+            </tr>
+            <tr>
+              <td>Seed 1</td>
+              <td>H100 80GB &middot; u5000</td>
+              <td>21.5 m</td>
+              <td>0 / 100%</td>
+              <td>0.96273</td>
+              <td>0.0432 / 1.8931</td>
+              <td>3.96</td>
+              <td>15.95</td>
+              <td>4.30 / 1.29</td>
+              <td>66.7 / +32.0 ms (33/33)</td>
+            </tr>
+            <tr class="winner-row">
+              <td>Seed 2 <span class="badge-win">Winner</span></td>
+              <td>H100 80GB &middot; u5000</td>
+              <td>21.2 m</td>
+              <td>0 / 100%</td>
+              <td>0.96376</td>
+              <td>0.0449 / 0.8376</td>
+              <td>3.18</td>
+              <td>6.18 (4.10 XY)</td>
+              <td>3.67 / 1.34</td>
+              <td>82.0 / +26.7 ms (32/33)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <!-- SVG Convergence Curve -->
+        <div class="card">
+          <div class="chart-title">Deterministic MuJoCo Warp Convergence Curve</div>
+          <div class="chart-sub">Normalized return (<code>lafan1_nominal_origin</code>) vs. H100 training wall-clock time. Zero falls already achieved by 68.6 s (update 250).</div>
+          <svg id="curve-svg" viewBox="0 0 460 240" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <!-- Per-body MPJPE Chart -->
+        <div class="card">
+          <div class="chart-title">Per-Body Global MPJPE Across All 14 Tracked Links (Seed 2)</div>
+          <div class="chart-sub">Ankle links (<code>5.65 cm</code> L, <code>4.56 cm</code> R) dominate tracking error during rapid <em>tattadavu</em> impacts; torso, pelvis &amp; arms stay within <code>3.1–3.7 cm</code>.</div>
+          <div id="mpjpe-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BIOMECHANICS -->
+    <section id="biomechanics">
+      <h2>Biomechanical Bottleneck Report</h2>
+      <p class="lead">
+        Combining the Phase 2 kinematic saturation audit (<code>retarget_audit.json</code>) with Phase 4 physics tracking residuals (<code>eval_metrics.json</code>) reveals where Bharatanatyam choreography stresses Unitree G1's hardware morphology.
+      </p>
+
+      <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <div class="chart-title">Top Kinematic Joint-Limit Saturation (2% Margin)</div>
+          <div class="chart-sub">All 6 hip joints had <strong>0.0% saturation</strong> (G1 hip yaw is &plusmn;2.76 rad). True bottlenecks are shoulder adduction (<em>Anjali</em>) and ankle roll/pitch (<em>Araimandi</em>).</div>
+          <div id="sat-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-title">Top Physics Joint Tracking Errors (Seed 2 Mean Abs Err)</div>
+          <div class="chart-sub">Ankle pitch compliance absorbs ZMP balance in deep <em>Araimandi</em>, while wrist joints lag sharp <em>hasta</em> flips under <code>action_rate</code> regularization.</div>
+          <div id="jerr-bars"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Highest-Error Choreography Moments</h3>
+          <ul class="clean-list">
+            <li><strong><code>t = 31.96 s</code> (Frame 1598 — Finale <em>Teermanam</em> Stop):</strong> Largest instantaneous spike across all 3 seeds (<code>left_knee</code> <code>0.84 rad</code> on Seed 2) as the dancer halts abruptly right at the terminal lookahead boundary.</li>
+            <li><strong><code>t = 27.14 s</code> (Frame 1357 — High-Tempo Directional Reversal):</strong> Secondary spike across all seeds (<code>0.138 rad</code> mean error) during rapid foot strike and upper-body reversal.</li>
+            <li><strong><code>t = 1.94 s</code> (Frame 97 — Initial Drop into <em>Araimandi</em>):</strong> Fast knee/ankle dorsiflexion (<code>root_z = 0.625 m</code>) immediately following the 1.0 s <em>Samapada</em> startup ramp.</li>
+            <li><strong><em>Anjali</em> Palms-Together Self-Collision:</strong> Hands overlapped on 329 raw frames; minimal smooth shoulder-roll abduction cut overlap to 90 frames with zero leg-leg or arm-leg collisions.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Multi-<em>Adavu</em> Scaling &amp; Sim-to-Real Path</h3>
+          <ul class="clean-list">
+            <li><strong>Multi-<em>Adavu</em> Curriculum:</strong> Curate 30.0 Hz CSVs across <em>Tattadavu</em>, <em>Nattadavu</em>, <em>Visharu</em>, <em>Kuditta Mettu</em>, <em>Mandi</em>, and <em>Teermanam</em>, appending a <code>0.5 s</code> closing <em>Samapada</em> hold so the 10-frame lookahead never truncates mid-step.</li>
+            <li><strong>Ankle-Safe GMR IK Weights:</strong> Lower ankle orientation cost relative to foot position/yaw in <code>smplx_to_g1.json</code> to route <em>Araimandi</em> turnout into G1's ample hip yaw (<code>&plusmn;158&deg;</code>) rather than saturating ankle roll (<code>&plusmn;15&deg;</code>).</li>
+            <li><strong>SuperMimic / Unitree G1 Hardware Transfer:</strong> Retain NablaMimic's active DR (friction, encoder bias, torso CoM, obs/reset noise), add 1–2 step actuator latency &amp; knee/ankle thermal torque derating, and deploy the exported pure-NumPy <code>outputs/winning_policy/</code> at 50 Hz.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPRODUCE -->
+    <section id="reproduce">
+      <h2>Reproducibility (IBM Spectrum LSF)</h2>
+      <p class="lead">
+        Every phase runs through self-contained LSF job scripts with zero <code>$HOME</code> cache pollution. Place licensed <code>SMPLX_NEUTRAL.npz</code> at <code>assets/body_models/smplx/SMPLX_NEUTRAL.npz</code> and execute:
+      </p>
+      <div class="code-header">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);">Makefile / LSF Workflow</span>
+        <button class="copy-btn" data-copy="repro-code">Copy Commands</button>
+      </div>
+      <pre id="repro-code">git clone https://github.com/samarth777/bharatanatyam_g1.git
+cd bharatanatyam_g1
+source env/cluster_env.sh
+
+make phase0          # Build NablaMimic, GVHMR (py3.10), and GMR (py3.12) on H100
+make phase0-verify   # Verify JAX/Warp/EGL &amp; compile NablaEngine sm_90 CUDA library
+make phase1          # Headless GVHMR 3D SMPL-X extraction (static_cam=True)
+make phase2          # Headless GMR + Bharatanatyam postproc + 50fps EGL preview
+make phase3-sanity   # Fast 8.5-min single-GPU diagnostic (~0.963 return, 0 falls)
+make phase3-sweep    # Parallel 3-seed H100 sweep (5,000 updates, ~21 min each)
+make phase4          # Deterministic Warp eval, librosa rhythm audit &amp; 1080p EGL render</pre>
+    </section>
+
+    <!-- BIBTEX -->
+    <section id="bibtex">
+      <h2>Citation</h2>
+      <div class="code-header">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);">BibTeX</span>
+        <button class="copy-btn" data-copy="bibtex-code">Copy BibTeX</button>
+      </div>
+      <pre id="bibtex-code">@software{samarth2026natyamimic,
+  author       = {Samarth},
+  title        = {{NatyaMimic}: End-to-End Bharatanatyam Humanoid Dance Pipeline with {NablaMimic} on {Unitree G1}},
+  year         = {2026},
+  month        = dec,
+  url          = {https://github.com/samarth777/bharatanatyam_g1},
+  note         = {Project page: https://samarth777.github.io/bharatanatyam_g1/}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built with <a href="https://github.com/sailab-ai/NablaMimic" target="_blank" rel="noopener">NablaMimic</a>,
+      <a href="https://github.com/YanjieZe/GMR" target="_blank" rel="noopener">GMR</a>,
+      <a href="https://github.com/zju3dv/GVHMR" target="_blank" rel="noopener">GVHMR</a>, and
+      <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a>.
+      &middot; Source on <a href="https://github.com/samarth777/bharatanatyam_g1" target="_blank" rel="noopener">GitHub (samarth777/bharatanatyam_g1)</a>.
+    </div>
+  </footer>
+
+  <script>
+    // Video tab switcher
+    const videoEl = document.getElementById("main-video");
+    const capEl = document.getElementById("video-cap");
+    document.querySelectorAll(".video-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".video-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const wasPlaying = !videoEl.paused;
+        videoEl.pause();
+        videoEl.poster = btn.dataset.poster;
+        videoEl.querySelector("source").src = btn.dataset.src;
+        videoEl.load();
+        capEl.innerHTML = btn.dataset.cap;
+        if (wasPlaying) videoEl.play().catch(() => {});
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = orig), 1500);
+        });
+      });
+    });
+
+    // Render SVG Convergence Curve from exact measured checkpoints
+    (function renderCurve() {
+      const svg = document.getElementById("curve-svg");
+      const W = 460, H = 240, padL = 48, padR = 16, padT = 16, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const minX = 0, maxX = 22.5, minY = 0.915, maxY = 0.970;
+      const sx = (x) => padL + ((x - minX) / (maxX - minX)) * plotW;
+      const sy = (y) => padT + (1 - (y - minY) / (maxY - minY)) * plotH;
+
+      const series = [
+        { name: "Stage A Sanity", color: "#94a3b8", dash: "4,3", pts: [[1.14, 0.9220], [2.29, 0.9529], [3.35, 0.9590], [4.42, 0.9606], [6.55, 0.9628], [8.40, 0.9630]] },
+        { name: "Seed 0", color: "#1d4ed8", dash: "", pts: [[4.43, 0.95959], [8.73, 0.95935], [13.03, 0.96143], [17.32, 0.96050], [21.60, 0.96061]] },
+        { name: "Seed 1", color: "#b07d2b", dash: "", pts: [[4.40, 0.95867], [8.68, 0.96087], [12.95, 0.96108], [17.23, 0.96137], [21.49, 0.96273]] },
+        { name: "Seed 2 (Winner)", color: "#9b1b30", dash: "", width: 2.6, pts: [[4.32, 0.95823], [8.57, 0.96225], [12.77, 0.96252], [16.99, 0.96322], [21.20, 0.96376]] },
+      ];
+
+      let html = "";
+      // Grid lines
+      [0.92, 0.93, 0.94, 0.95, 0.96, 0.97].forEach((yv) => {
+        const y = sy(yv);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ece7dd" stroke-width="1"/>`;
+        html += `<text x="${padL - 7}" y="${y + 3}" text-anchor="end" font-size="10" fill="#737373" font-family="JetBrains Mono, monospace">${yv.toFixed(2)}</text>`;
+      });
+      [0, 5, 10, 15, 20].forEach((xv) => {
+        const x = sx(xv);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f3efe7" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${H - padB + 15}" text-anchor="middle" font-size="10" fill="#737373" font-family="JetBrains Mono, monospace">${xv}m</text>`;
+      });
+      html += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#525252">H100 Training Wall-Clock Time (minutes)</text>`;
+
+      // Curves
+      series.forEach((s) => {
+        const d = s.pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+        html += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.9}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} />`;
+        s.pts.forEach((p) => {
+          html += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="2.8" fill="${s.color}" />`;
+        });
+      });
+
+      // Legend
+      let lx = padL + 8, ly = H - padB - 14;
+      series.forEach((s, i) => {
+        const ox = padL + 10 + (i % 2) * 145;
+        const oy = padT + 128 + Math.floor(i / 2) * 16;
+        html += `<line x1="${ox}" y1="${oy}" x2="${ox + 16}" y2="${oy}" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+        html += `<text x="${ox + 22}" y="${oy + 3.5}" font-size="10" fill="#374151">${s.name}</text>`;
+      });
+      svg.innerHTML = html;
+    })();
+
+    // Render horizontal bar charts
+    function renderBars(elId, rows, maxVal, colorFn, unit) {
+      const root = document.getElementById(elId);
+      root.innerHTML = rows.map((r) => {
+        const pct = Math.min(100, (r.v / maxVal) * 100);
+        return `<div class="bar-row">
+          <div class="bar-name" title="${r.k}">${r.k}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${colorFn(r)}"></div></div>
+          <div class="bar-val">${r.v.toFixed(r.dec ?? 2)}${unit}</div>
+        </div>`;
+      }).join("");
+    }
+
+    renderBars("mpjpe-bars", [
+      { k: "left_ankle_roll_link", v: 5.65 },
+      { k: "right_ankle_roll_link", v: 4.56 },
+      { k: "left_knee_link", v: 3.94 },
+      { k: "left_wrist_yaw_link", v: 3.69 },
+      { k: "left_elbow_link", v: 3.63 },
+      { k: "right_wrist_yaw_link", v: 3.54 },
+      { k: "right_knee_link", v: 3.47 },
+      { k: "right_elbow_link", v: 3.37 },
+      { k: "left_shoulder_roll", v: 3.35 },
+      { k: "pelvis / torso", v: 3.18 },
+    ], 6.2, (r) => (r.k.includes("ankle") ? "#9b1b30" : "#0f766e"), " cm");
+
+    renderBars("sat-bars", [
+      { k: "right_shoulder_roll", v: 15.82, dec: 1 },
+      { k: "left_shoulder_roll", v: 11.88, dec: 1 },
+      { k: "left_ankle_roll", v: 5.36, dec: 1 },
+      { k: "left_ankle_pitch", v: 3.62, dec: 1 },
+      { k: "right_ankle_roll", v: 2.84, dec: 1 },
+      { k: "waist_pitch", v: 0.39, dec: 1 },
+      { k: "all 6 hip joints", v: 0.0, dec: 1 },
+    ], 18.0, (r) => (r.k.includes("shoulder") ? "#b07d2b" : "#9b1b30"), "%");
+
+    renderBars("jerr-bars", [
+      { k: "left_ankle_pitch", v: 0.1138, dec: 3 },
+      { k: "left_wrist_pitch", v: 0.0781, dec: 3 },
+      { k: "right_wrist_yaw", v: 0.0758, dec: 3 },
+      { k: "left_wrist_yaw", v: 0.0747, dec: 3 },
+      { k: "left_elbow", v: 0.0661, dec: 3 },
+      { k: "left_knee", v: 0.0638, dec: 3 },
+      { k: "right_ankle_pitch", v: 0.0605, dec: 3 },
+    ], 0.13, (r) => (r.k.includes("ankle") || r.k.includes("knee") ? "#9b1b30" : "#1d4ed8"), " rad");
+  </script>
+</body>
+</html>
