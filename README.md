@@ -68,5 +68,6 @@ Companion hand benchmark: [HastaBench](https://samarth777.github.io/hastabench/)
 
 ---
 
-## Reproducing (NVIDIA H100 80GB Cluster)
-See [docs/PIPELINE.md](docs/PIPELINE.md), [docs/BIOMECHANICS.md](docs/BIOMECHANICS.md), and `jobs/*.lsf` for the complete cluster-native workflow.
+## Reproducing & Real-Robot Deployment
+- **Hardware Deployment Guide (Unitree G1 29-DoF EDU):** See [docs/DEPLOY_REAL_G1.md](docs/DEPLOY_REAL_G1.md) and the standalone pure-NumPy runner [scripts/deploy_g1_numpy.py](scripts/deploy_g1_numpy.py) (`1.32 ms/step` CPU inference, zero JAX, verified zero-shot sim-to-sim in CPU MuJoCo with `0` falls).
+- **Cluster Training & Biomechanics:** See [docs/PIPELINE.md](docs/PIPELINE.md), [docs/BIOMECHANICS.md](docs/BIOMECHANICS.md), and `jobs/*.lsf`.
