@@ -3,52 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NatyaMimic — Multi-Adavu Bharatanatyam Humanoid Dance on Unitree G1 via NablaMimic</title>
-  <meta name="description" content="End-to-end monocular-video-to-physics-policy pipeline for classical Bharatanatyam humanoid dance on the Unitree G1: single-clip 3-seed sweep, unified 7-adavu policy, beat-locked predictive phase lead, and 43-DoF Dex3-1 hasta mudra showcase." />
+  <title>NatyaMimic — Physics-Based Bharatanatyam Humanoid Dance on Unitree G1</title>
+  <meta name="description" content="NatyaMimic: Physics-based Bharatanatyam humanoid dance on Unitree G1 — unified 7-Adavu policy (0 falls), beat-locked predictive control (+6.7 ms), and 73-DoF 5-finger Sharpa Wave hands achieving 28/28 classical Asamyuta Hastas." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #faf9f6;
+      --bg: #faf8f4;
       --surface: #ffffff;
-      --surface-alt: #f3f0e9;
+      --surface-alt: #f3efe7;
       --ink: #171717;
       --ink-muted: #525252;
       --ink-subtle: #737373;
-      --border: #e5e0d5;
       --accent: #9b1b30;
-      --accent-soft: #f9ecef;
+      --accent-soft: #f7e6e9;
       --gold: #b07d2b;
       --teal: #0f766e;
-      --blue: #1d4ed8;
-      --shadow: 0 1px 2px rgba(23, 23, 23, 0.04), 0 8px 24px rgba(23, 23, 23, 0.05);
-      --radius: 12px;
-      --max-w: 1080px;
+      --teal-soft: #e6f4f1;
+      --border: #e5dfd3;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(23, 23, 23, 0.055);
+      --maxw: 1080px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Sticky Navigation */
     .topnav {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(250, 249, 246, 0.9);
+      z-index: 40;
+      background: rgba(250, 248, 244, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .topnav-inner {
-      max-width: var(--max-w);
+      max-width: var(--maxw);
       margin: 0 auto;
-      padding: 0.7rem 1.25rem;
+      padding: 0.78rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -57,178 +58,238 @@
     .brand {
       font-family: "Newsreader", Georgia, serif;
       font-weight: 600;
-      font-size: 1.18rem;
+      font-size: 1.22rem;
       color: var(--ink);
       text-decoration: none;
+      letter-spacing: -0.01em;
     }
     .brand span { color: var(--accent); }
-    .nav-links {
-      display: flex;
-      gap: 1.1rem;
-      flex-wrap: wrap;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
+    .nav-links { display: flex; gap: 1.4rem; font-size: 0.86rem; font-weight: 500; }
     .nav-links a { color: var(--ink-muted); text-decoration: none; transition: color 0.15s; }
     .nav-links a:hover { color: var(--accent); }
 
-    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 1.25rem; }
-    section { padding: 3.1rem 0; border-bottom: 1px solid var(--border); }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 1.5rem; }
+    section { padding: 3.8rem 0; border-bottom: 1px solid var(--border); }
     section:last-of-type { border-bottom: none; }
 
-    .hero { padding: 3.25rem 0 2.6rem; text-align: center; }
+    /* Hero */
+    .hero { padding: 3.2rem 0 3.4rem; text-align: center; border-bottom: 1px solid var(--border); }
     .venue-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.3rem 0.85rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      display: inline-block;
       font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.34rem 0.9rem;
+      border-radius: 999px;
       margin-bottom: 1.1rem;
     }
     h1 {
       font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(2rem, 4.3vw, 3.2rem);
+      font-size: clamp(2.15rem, 4.3vw, 3.15rem);
       font-weight: 600;
       line-height: 1.14;
       letter-spacing: -0.02em;
-      max-width: 920px;
-      margin: 0 auto 0.85rem;
+      max-width: 900px;
+      margin: 0 auto 1rem;
     }
     .subtitle {
-      font-size: clamp(0.98rem, 1.75vw, 1.14rem);
+      font-size: 1.04rem;
       color: var(--ink-muted);
-      max-width: 820px;
+      max-width: 780px;
       margin: 0 auto 1.25rem;
     }
-    .authors { font-size: 0.98rem; font-weight: 500; margin-bottom: 0.3rem; }
+    .authors { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
     .authors a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-subtle); }
     .authors a:hover { color: var(--accent); border-color: var(--accent); }
-    .affil { font-size: 0.85rem; color: var(--ink-subtle); margin-bottom: 1.5rem; }
+    .affil { font-size: 0.84rem; color: var(--ink-subtle); margin-bottom: 1.55rem; }
 
-    .btn-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-bottom: 2.2rem; }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.42rem;
-      padding: 0.55rem 1.02rem;
+      gap: 0.45rem;
+      padding: 0.56rem 1.12rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       text-decoration: none;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       transition: all 0.15s ease;
-      cursor: pointer;
     }
-    .btn:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: var(--shadow); }
-    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #7f1426; border-color: #7f1426; color: #fff; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.9rem; }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1rem;
-      text-align: left;
-      box-shadow: var(--shadow);
-    }
-    .kpi-val {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.8rem;
-      font-weight: 600;
-      line-height: 1.1;
-      color: var(--ink);
-      margin-bottom: 0.22rem;
-    }
-    .kpi-val.accent { color: var(--accent); }
-    .kpi-val.teal { color: var(--teal); }
-    .kpi-label { font-size: 0.75rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-sub { font-size: 0.76rem; color: var(--ink-subtle); margin-top: 0.18rem; }
-
+    /* Video Shells */
     .video-shell {
       background: #0d1117;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 18px 45px rgba(13, 17, 23, 0.18);
+      box-shadow: 0 18px 44px rgba(13, 17, 23, 0.16);
       border: 1px solid #22272e;
+      margin-bottom: 1.6rem;
     }
-    .video-tabs {
+    .video-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
-      padding: 0.68rem 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      padding: 0.7rem 1rem;
       background: #161b22;
       border-bottom: 1px solid #2b313a;
     }
-    .video-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #9ca3af;
-      font-size: 0.8rem;
+    .video-bar-title {
+      font-size: 0.83rem;
       font-weight: 600;
-      padding: 0.4rem 0.8rem;
-      border-radius: 8px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+    .pill-toggle {
+      display: inline-flex;
+      background: #0d1117;
+      border: 1px solid #2b313a;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.36rem 0.78rem;
+      border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .video-tab:hover { color: #ffffff; background: rgba(255,255,255,0.07); }
-    .video-tab.active { background: var(--accent); color: #ffffff; }
+    .pill-btn:hover { color: #ffffff; }
+    .pill-btn.active { background: var(--accent); color: #ffffff; }
     .video-shell video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0d1117; }
     .video-caption {
-      padding: 0.75rem 1rem;
+      padding: 0.78rem 1.05rem;
       background: #161b22;
       color: #cbd5e1;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       text-align: left;
       border-top: 1px solid #2b313a;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
     .video-caption strong { color: #ffffff; }
+    .meta-tag { font-family: "JetBrains Mono", monospace; font-size: 0.73rem; color: #94a3b8; }
 
-    h2 { font-family: "Newsreader", Georgia, serif; font-size: 1.85rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 0.75rem; }
-    h3 { font-size: 1.03rem; font-weight: 600; margin-bottom: 0.45rem; }
-    .lead { color: var(--ink-muted); font-size: 0.96rem; margin-bottom: 1.35rem; max-width: 890px; }
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-top: 1.6rem;
+      text-align: left;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-label { font-size: 0.83rem; font-weight: 600; margin-top: 0.25rem; }
+    .kpi-sub { font-size: 0.75rem; color: var(--ink-subtle); margin-top: 0.14rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+    /* Section Headings */
+    .kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin-bottom: 0.7rem;
+    }
+    h3 { font-size: 1.02rem; font-weight: 600; margin-bottom: 0.45rem; }
+    .lead { color: var(--ink-muted); font-size: 0.97rem; margin-bottom: 1.55rem; max-width: 860px; }
+
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.2rem 1.3rem;
+      padding: 1.25rem 1.35rem;
       box-shadow: var(--shadow);
     }
+    .card p { font-size: 0.88rem; color: var(--ink-muted); }
     .figure-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
     }
     .figure-card img { display: block; width: 100%; height: auto; }
-    .figure-card figcaption { padding: 0.72rem 0.95rem; font-size: 0.82rem; color: var(--ink-muted); border-top: 1px solid var(--border); }
-
+    .figure-card figcaption {
+      padding: 0.8rem 1.05rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+    }
     .diagram-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.15rem;
+      padding: 1.25rem;
       box-shadow: var(--shadow);
       overflow-x: auto;
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.35rem;
     }
 
+    /* Tables */
     .table-wrap {
       overflow-x: auto;
       background: var(--surface);
@@ -237,198 +298,355 @@
       box-shadow: var(--shadow);
       margin-bottom: 1.4rem;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 0.64rem 0.78rem; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: var(--surface-alt); font-weight: 600; color: var(--ink); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.68rem 0.82rem; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
     tr:last-child td { border-bottom: none; }
-    tr.winner-row { background: #f3fbf8; font-weight: 600; }
+    tr.winner-row { background: #f2faf7; font-weight: 600; }
     tr.highlight-row { background: #fdf7ec; font-weight: 600; }
-    .badge-win {
+
+    .badge {
       display: inline-block;
       background: var(--teal);
       color: #fff;
       font-size: 0.66rem;
-      padding: 0.1rem 0.42rem;
+      padding: 0.1rem 0.44rem;
       border-radius: 999px;
-      margin-left: 0.3rem;
+      margin-left: 0.35rem;
       vertical-align: middle;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .badge-gold { background: var(--gold); }
 
-    .chart-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 0.2rem; }
-    .chart-sub { font-size: 0.78rem; color: var(--ink-subtle); margin-bottom: 0.8rem; }
+    /* Charts */
+    .chart-title { font-size: 0.94rem; font-weight: 600; margin-bottom: 0.22rem; }
+    .chart-sub { font-size: 0.79rem; color: var(--ink-subtle); margin-bottom: 0.85rem; }
     .bar-row {
       display: grid;
-      grid-template-columns: 165px 1fr 62px;
+      grid-template-columns: 162px 1fr 62px;
       align-items: center;
       gap: 0.55rem;
-      margin-bottom: 0.42rem;
-      font-size: 0.78rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.79rem;
     }
-    .bar-name { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-name { font-family: "JetBrains Mono", monospace; font-size: 0.73rem; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bar-track { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
-    .bar-val { font-family: "JetBrains Mono", monospace; font-size: 0.73rem; text-align: right; color: var(--ink); }
+    .bar-val { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; text-align: right; color: var(--ink); }
 
+    /* Section Tabs (Section 05 Ablations & Baselines) */
+    .sec-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.3rem;
+      border-radius: 12px;
+      margin-bottom: 1.45rem;
+    }
+    .sec-tab {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.48rem 1rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sec-tab:hover { color: var(--ink); }
+    .sec-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(23, 23, 23, 0.08);
+    }
+    .sec-pane { display: none; }
+    .sec-pane.active { display: block; }
+
+    ul.clean-list { padding-left: 1.15rem; color: var(--ink-muted); font-size: 0.89rem; }
+    ul.clean-list li { margin-bottom: 0.45rem; }
+    ul.clean-list strong { color: var(--ink); }
+
+    /* Code & Data Links */
     pre {
       background: #111827;
       color: #e5e7eb;
-      border-radius: 10px;
-      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      padding: 1.05rem 1.2rem;
       overflow-x: auto;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.79rem;
-      line-height: 1.55;
+      font-size: 0.8rem;
+      line-height: 1.58;
+      margin-bottom: 1.4rem;
     }
-    .code-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
-    .copy-btn { font-size: 0.77rem; padding: 0.28rem 0.68rem; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; color: var(--ink); }
+    .code-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .copy-btn {
+      font-size: 0.77rem;
+      padding: 0.3rem 0.72rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+    }
     .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    ul.clean-list { padding-left: 1.15rem; color: var(--ink-muted); font-size: 0.89rem; }
-    ul.clean-list li { margin-bottom: 0.42rem; }
-    ul.clean-list strong { color: var(--ink); }
+    .data-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.6rem;
+    }
+    .data-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      padding: 0.36rem 0.75rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .data-pill:hover { border-color: var(--accent); color: var(--accent); }
 
     footer { padding: 2.2rem 0 3rem; text-align: center; font-size: 0.83rem; color: var(--ink-subtle); }
     footer a { color: var(--ink-muted); }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
 
+  <!-- TOP NAVIGATION -->
   <header class="topnav">
     <div class="topnav-inner">
       <a href="#" class="brand">Natya<span>Mimic</span></a>
       <nav class="nav-links">
-        <a href="#multi-adavu">7-Adavu Policy</a>
-        <a href="#results">3-Seed &amp; Ablation</a>
-        <a href="#beat-lock">Beat-Lock</a>
-        <a href="#hasta">73-DoF 28 Hastas</a>
-        <a href="#biomechanics">Biomechanics</a>
-        <a href="#reproduce">Reproduce</a>
+        <a href="#method">Method</a>
+        <a href="#multi-adavu">Whole-Body</a>
+        <a href="#rhythm">Rhythm</a>
+        <a href="#hastas">28 Hastas</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#reproduce">Code &amp; Cite</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
+
     <!-- HERO -->
     <div class="hero">
-      <div class="venue-pill">Multi-Adavu Humanoid Control &middot; Unitree G1 (29, 43 &amp; 73 DoF) &middot; NablaMimic on H100</div>
+      <div class="venue-pill">Physics-Based Humanoid Dance &middot; Unitree G1 (29 &amp; 73 DoF) &middot; MuJoCo Warp</div>
       <h1>NatyaMimic: Physics-Based Bharatanatyam Humanoid Dance on Unitree G1</h1>
       <p class="subtitle">
-        An end-to-end monocular-video-to-physics-policy research suite: a <strong>unified 7-<em>Adavu</em> policy</strong> mastering <code>149.4 s</code> of classical choreography with <strong>0 falls</strong>, <strong>beat-locked predictive phase-lead control</strong> (cutting beat lag 79% to <code>+6.7 ms</code>), and a <strong>73-DoF 5-finger Sharpa Wave upgrade</strong> empirically passing <strong>all 28 / 28 classical <em>Asamyuta Hastas</em></strong> (<code>0.00 mm</code> mean IK contact error).
+        From monocular dance video to full-body physics control and classical hand mudras: a <strong>single unified policy</strong> mastering 7 Bharatanatyam <em>adavu</em> families with <strong>0 falls</strong>, <strong>beat-locked predictive control</strong> synced to percussion within <code>+6.7 ms</code>, and a <strong>73-DoF 5-finger hand upgrade</strong> passing all <strong>28 / 28 classical <em>Asamyuta Hastas</em></strong>.
       </p>
       <div class="authors">
         <a href="https://github.com/samarth777" target="_blank" rel="noopener">Samarth</a>
       </div>
       <div class="affil">
-        Trained on NVIDIA H100 80GB HBM3 (<code>sm_90</code>) via IBM Spectrum LSF &middot; Evaluated deterministically on MuJoCo Warp (<code>lafan1_nominal_origin</code>)
+        Trained on NVIDIA H100 80GB (IBM Spectrum LSF) &middot; Deterministic MuJoCo Warp evaluation (<code>lafan1_nominal_origin</code>)
       </div>
 
       <div class="btn-row">
         <a class="btn btn-primary" href="https://github.com/samarth777/bharatanatyam_g1" target="_blank" rel="noopener">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub Repository
+          GitHub Code
         </a>
-        <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/PIPELINE.md" target="_blank" rel="noopener">Technical Pipeline</a>
-        <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/BIOMECHANICS.md" target="_blank" rel="noopener">Biomechanics Report</a>
-        <a class="btn" href="data/multi_adavu_eval.json" target="_blank" rel="noopener">7-Adavu JSON</a>
-        <a class="btn" href="data/hastabench_28_empirical.json" target="_blank" rel="noopener">HastaBench-28 JSON</a>
-        <a class="btn" href="data/beat_lock_study.json" target="_blank" rel="noopener">Beat-Lock JSON</a>
-        <a class="btn" href="#bibtex">BibTeX</a>
+        <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/PIPELINE.md" target="_blank" rel="noopener">Technical Docs</a>
+        <a class="btn" href="https://samarth777.github.io/hastabench/" target="_blank" rel="noopener">HastaBench</a>
+        <a class="btn" href="#reproduce">BibTeX &amp; Data</a>
       </div>
 
-      <!-- KPI STRIP -->
+      <!-- FOCUSED HERO VIDEO WITH CLEAN 2-WAY VIEW TOGGLE -->
+      <div class="video-shell">
+        <div class="video-bar">
+          <div class="video-bar-title">
+            <span class="live-dot"></span>
+            Flagship Performance &mdash; 73-DoF <em>Tisra Alarippu</em> (29-DoF Physics Body + 44-DoF 5-Finger Hastas)
+          </div>
+          <div class="pill-toggle" role="tablist" aria-label="Hero video view">
+            <button class="pill-btn active" data-target="hero" data-src="media/73dof_alarippu_sidebyside.mp4" data-poster="media/73dof_alarippu_sidebyside_still.jpg" data-cap="<strong>Side-by-Side vs. Original Dancer:</strong> Kalakshetra dancer frame-locked with the closed-loop 73-DoF Unitree G1 + Dual 22-DoF Sharpa Wave hands (<em>Alta</em>-crimson pads) and a live palm-locked macro PiP camera.">
+              Side-by-Side vs. Dancer
+            </button>
+            <button class="pill-btn" data-target="hero" data-src="media/73dof_alarippu_hastas.mp4" data-poster="media/73dof_alarippu_hastas_still.jpg" data-cap="<strong>Solo Studio + Large Macro PiP:</strong> Full-frame MuJoCo studio render of the closed-loop 73-DoF Unitree G1 with an oversized palm-locked close-up camera highlighting real-time 5-finger <em>hasta</em> transitions.">
+              Solo Studio + Macro PiP
+            </button>
+          </div>
+        </div>
+        <video id="hero-video" controls playsinline preload="metadata" poster="media/73dof_alarippu_sidebyside_still.jpg">
+          <source src="media/73dof_alarippu_sidebyside.mp4" type="video/mp4" />
+        </video>
+        <div class="video-caption">
+          <span id="hero-cap"><strong>Side-by-Side vs. Original Dancer:</strong> Kalakshetra dancer frame-locked with the closed-loop 73-DoF Unitree G1 + Dual 22-DoF Sharpa Wave hands (<em>Alta</em>-crimson pads) and a live palm-locked macro PiP camera.</span>
+          <span class="meta-tag">1080p &middot; 50 fps &middot; Audio Synced</span>
+        </div>
+      </div>
+
+      <!-- 4 HEADLINE KPIS -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-val accent">0.9651</div>
-          <div class="kpi-label">7-Adavu Unified Return</div>
-          <div class="kpi-sub">ONE policy &middot; 7/7 clips &middot; 0 falls &middot; 149.4 s</div>
+          <div class="kpi-label">Unified 7-<em>Adavu</em> Return</div>
+          <div class="kpi-sub">1 policy &middot; 0/7 falls &middot; 149.4 s</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val teal">28 / 28</div>
-          <div class="kpi-label">Asamyuta Hastas (73 DoF)</div>
-          <div class="kpi-sub">100% on 5F Sharpa Wave (vs 7/28 Dex3) &middot; 0.00 mm IK err</div>
+          <div class="kpi-label"><em>Asamyuta Hastas</em> (73 DoF)</div>
+          <div class="kpi-sub">100% pass (vs 7/28 Dex3) &middot; 0.00 mm err</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val teal">+6.7 ms</div>
-          <div class="kpi-label">Beat-Locked Lag (40ms Lead)</div>
-          <div class="kpi-sub">79% signed lag cut vs +32ms baseline &middot; 0 falls</div>
+          <div class="kpi-label">Beat-Locked Stamp Lag</div>
+          <div class="kpi-sub">-79% lag at 40 ms lead &middot; 0 falls</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val">1.34 cm</div>
           <div class="kpi-label">Root-Rel Body MPJPE</div>
-          <div class="kpi-sub">Tisra Alarippu Seed 2 &middot; 0.9638 return &middot; 6.18 cm drift</div>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE VIDEO SHOWCASE -->
-      <div class="video-shell">
-        <div class="video-tabs" role="tablist">
-          <button class="video-tab active" data-src="media/73dof_alarippu_sidebyside.mp4" data-poster="media/73dof_alarippu_sidebyside_still.jpg" data-cap="<strong>73-DoF Whole-Body + 5-Finger Hastas vs. Original Dancer (Side-by-Side, 1080p, 50 fps, audio-synced):</strong> Original Kalakshetra dancer alongside the closed-loop 73-DoF Unitree G1 (29 body + 44 Sharpa Wave finger DoFs, Alta-crimson pads) performing phrase-aligned mudras with a live palm-locked macro PiP camera.">
-            73-DoF vs. Human Dancer (Side-by-Side)
-          </button>
-          <button class="video-tab" data-src="media/73dof_alarippu_hastas.mp4" data-poster="media/73dof_alarippu_hastas_still.jpg" data-cap="<strong>73-DoF Solo Studio Render + Large Macro PiP (1080p, 50 fps, audio-synced):</strong> Full-frame studio view of the closed-loop 73-DoF Unitree G1 + Dual 22-DoF Sharpa Wave hands with an oversized gold-bordered palm-locked macro hand camera.">
-            73-DoF Solo + Macro PiP
-          </button>
-          <button class="video-tab" data-src="media/28_asamyuta_showcase.mp4" data-poster="media/28_asamyuta_showcase_still.jpg" data-cap="<strong>All 28 Classical Asamyuta Hastas (Abhinaya Darpana Showcase, 1080p, 50 fps):</strong> 73-DoF Unitree G1 in Araimandi stance paired with a studio palmar macro camera smoothly cycling through all 28 classical mudras — 28/28 (100%) PASS on 5-finger Sharpa Wave with 0.00 mm mean IK pad-contact error vs 7/28 (25%) on 3-finger Dex3-1.">
-            All 28 Asamyuta Hastas
-          </button>
-          <button class="video-tab" data-src="media/multi_adavu_reel.mp4" data-poster="media/multi_adavu_reel_still.jpg" data-cap="<strong>Unified 7-Adavu Policy Highlight Reel (1080p, 50 fps, audio-synced):</strong> ONE single NablaMimic policy performing all 7 Kalakshetra Bharatanatyam adavu families back-to-back (Tisra Alarippu, Tattadavu, Nattadavu, Kuditta Mettu jumps, Visharu turns, Sarukkal slides, Vasanta Jathiswaram) — 0/7 falls, 0.9651 mean return.">
-            Unified 7-Adavu Reel
-          </button>
-          <button class="video-tab" data-src="media/final_3panel.mp4" data-poster="media/final_3panel_araimandi.jpg" data-cap="<strong>3-Panel Tisra Alarippu Showcase (1080p, 50 fps, audio-synced):</strong> Original Dancer | Retargeted G1 Kinematic Reference | Winning Seed 2 Physics Policy in MuJoCo Warp (0 falls, 0.9638 return, 1.34 cm rel MPJPE).">
-            3-Panel Alarippu
-          </button>
-          <button class="video-tab" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>Baseline 43-DoF Unitree Dex3-1 (3-Finger) Comparison:</strong> Earlier 3-finger Dex3-1 (14 finger DoFs) ablation illustrating why 5-finger hands are needed for ring/pinky mudras like Mayura, Simhamukha, and Alapadma.">
-            43-DoF Dex3-1 Baseline
-          </button>
-          <button class="video-tab" data-src="media/kinematic_preview.mp4" data-poster="media/preview_araimandi.jpg" data-cap="<strong>Phase 2 Kinematic Verification Preview:</strong> Side-by-side comparison verifying headless GMR retargeting, Savitzky-Golay smoothing, 2% joint-limit clamping, Menagerie FK floor alignment, and 1.0 s Samapada ramp.">
-            Kinematic Preview
-          </button>
-        </div>
-        <video id="main-video" controls playsinline preload="metadata" poster="media/73dof_alarippu_sidebyside_still.jpg">
-          <source src="media/73dof_alarippu_sidebyside.mp4" type="video/mp4" />
-        </video>
-        <div class="video-caption">
-          <span id="video-cap"><strong>73-DoF Whole-Body + 5-Finger Hastas vs. Original Dancer (Side-by-Side, 1080p, 50 fps, audio-synced):</strong> Original Kalakshetra dancer alongside the closed-loop 73-DoF Unitree G1 (29 body + 44 Sharpa Wave finger DoFs, Alta-crimson pads) performing phrase-aligned mudras with a live palm-locked macro PiP camera.</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #94a3b8;">1920&times;1080 &middot; 50 fps &middot; Audio Synced</span>
+          <div class="kpi-sub">Deterministic MuJoCo Warp</div>
         </div>
       </div>
     </div>
 
-    <!-- TRACK 2: MULTI-ADAVU UNIFIED POLICY -->
-    <section id="multi-adavu">
-      <h2>Track 2: Unified 7-<em>Adavu</em> Bharatanatyam Foundation Policy</h2>
+    <!-- 01 · METHOD -->
+    <section id="method">
+      <div class="kicker">01 &middot; Method</div>
+      <h2>End-to-End Monocular Video to 73-DoF Physics Performance</h2>
       <p class="lead">
-        Scaling beyond single-clip memorization, we curated a visually verified <strong>7-clip Kalakshetra studio pure-<em>nritta</em> library</strong> (<code>7,468</code> frames = <code>149.36 s</code> @ 50 Hz) spanning flat-foot <em>araimandi</em> stamps, stretched heel-strikes, toes-up rhythmic jumps, full-body turns, sliding single-stance transitions, and low <em>mandi</em> concert phrases. Trained for <code>10,000</code> updates (<code>42.8 min</code> on 1&times; H100 80GB), <strong>one unified policy</strong> completes all 7 clips deterministically in MuJoCo Warp with <strong>0 falls</strong> and <strong><code>0.96512</code> mean normalized return</strong>.
+        Classical Bharatanatyam poses three distinct robotics challenges: deep turned-out <em>araimandi</em> balance under sharp foot-stamp impulses, millisecond-accurate alignment to Carnatic percussion, and intricate 5-finger symbolic hand mudras (<em>hastas</em>). NatyaMimic unifies all three in a single automated pipeline.
       </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 142" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NatyaMimic End-to-End Pipeline">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b1b30" />
+            </marker>
+          </defs>
+          <!-- Stage 1 -->
+          <rect x="8" y="18" width="166" height="106" rx="12" fill="#faf8f4" stroke="#d6cfc2" stroke-width="1.5"/>
+          <text x="91" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#9b1b30" font-family="JetBrains Mono, monospace">STAGE 1</text>
+          <text x="91" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">Monocular Video</text>
+          <text x="91" y="85" text-anchor="middle" font-size="11" fill="#525252">Static studio nritta</text>
+          <text x="91" y="102" text-anchor="middle" font-size="11" fill="#525252">30 fps CFR + 48 kHz</text>
+
+          <line x1="174" y1="71" x2="204" y2="71" stroke="#9b1b30" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 2 -->
+          <rect x="208" y="18" width="166" height="106" rx="12" fill="#faf8f4" stroke="#d6cfc2" stroke-width="1.5"/>
+          <text x="291" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#9b1b30" font-family="JetBrains Mono, monospace">STAGE 2</text>
+          <text x="291" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">3D Pose (GVHMR)</text>
+          <text x="291" y="85" text-anchor="middle" font-size="11" fill="#525252">Gravity-aligned SMPL-X</text>
+          <text x="291" y="102" text-anchor="middle" font-size="11" fill="#525252">Global root &amp; contacts</text>
+
+          <line x1="374" y1="71" x2="404" y2="71" stroke="#9b1b30" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 3 -->
+          <rect x="408" y="18" width="174" height="106" rx="12" fill="#faf8f4" stroke="#d6cfc2" stroke-width="1.5"/>
+          <text x="495" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#9b1b30" font-family="JetBrains Mono, monospace">STAGE 3</text>
+          <text x="495" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">Bharatanatyam GMR</text>
+          <text x="495" y="85" text-anchor="middle" font-size="11" fill="#525252">Headless 29-DoF IK</text>
+          <text x="495" y="102" text-anchor="middle" font-size="11" fill="#525252">FK floor + Samapada ramp</text>
+
+          <line x1="582" y1="71" x2="612" y2="71" stroke="#9b1b30" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 4 -->
+          <rect x="616" y="18" width="166" height="106" rx="12" fill="#f2faf7" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="699" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e" font-family="JetBrains Mono, monospace">STAGE 4</text>
+          <text x="699" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">NablaMimic RL</text>
+          <text x="699" y="85" text-anchor="middle" font-size="11" fill="#525252">MuJoCo Warp (50 Hz)</text>
+          <text x="699" y="102" text-anchor="middle" font-size="11" fill="#525252">1 unified 7-Adavu policy</text>
+
+          <line x1="782" y1="71" x2="812" y2="71" stroke="#9b1b30" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 5 -->
+          <rect x="816" y="18" width="156" height="106" rx="12" fill="#fdf7ec" stroke="#b07d2b" stroke-width="1.8"/>
+          <text x="894" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#b07d2b" font-family="JetBrains Mono, monospace">STAGE 5</text>
+          <text x="894" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">Rhythm &amp; Hastas</text>
+          <text x="894" y="85" text-anchor="middle" font-size="11" fill="#525252">40 ms Beat-Lock lead</text>
+          <text x="894" y="102" text-anchor="middle" font-size="11" fill="#525252">22-DoF 5F Sharpa IK</text>
+        </svg>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Feasible Kinematic Retargeting</h3>
+          <p>Headless GMR retargets GVHMR SMPL-X poses to Unitree G1 with Savitzky-Golay smoothing, 2% joint-limit clamping, exact Menagerie FK floor-contact snapping, and a <code>1.0 s</code> <em>Samapada</em> startup ramp to eliminate initial impulse shock.</p>
+        </div>
+        <div class="card">
+          <h3>Unified Whole-Body Physics</h3>
+          <p>NablaMimic (<code>NablaEngine 1.0.5</code> + MuJoCo Warp) trains a single 50 Hz PD controller (4&times;5 ms substeps) on 1&times; H100 across 7 diverse <em>adavu</em> clips totaling <code>7,468</code> frames with zero falls at test time.</p>
+        </div>
+        <div class="card">
+          <h3>Rhythm &amp; 5-Finger Mudras</h3>
+          <p>Closed-loop <code>40 ms</code> predictive phase lead compensates PD foot-stamp lag to <code>+6.7 ms</code>, while dual 22-DoF Sharpa Wave hands solve all 28 <em>Abhinaya Darpana</em> mudras with <code>0.00 mm</code> mean IK contact error.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · WHOLE-BODY CONTROL -->
+    <section id="multi-adavu">
+      <div class="kicker">02 &middot; Whole-Body Control</div>
+      <h2>One Unified Policy Across 7 Classical <em>Adavu</em> Families</h2>
+      <p class="lead">
+        Moving beyond single-clip memorization, we curated a visually QC'd <strong>7-clip Kalakshetra studio pure-<em>nritta</em> dataset</strong> (<code>149.36 s</code> @ 50 Hz) spanning flat-foot stamps, stretched heel-strikes, toes-up jumps, full-body turns, sliding stances, and low <em>mandi</em> phrases. Trained for <code>10,000</code> updates (<code>42.8 min</code> on 1&times; H100), <strong>one shared policy</strong> completes all 7 clips deterministically with <strong>0 falls</strong> and <strong><code>0.96512</code> mean return</strong>.
+      </p>
+
+      <div class="video-shell">
+        <div class="video-bar">
+          <div class="video-bar-title">
+            <span class="live-dot"></span>
+            Unified 7-<em>Adavu</em> Foundation Policy &mdash; Side-by-Side Highlight Reel
+          </div>
+          <span class="meta-tag">1 Policy &middot; 7 Clips &middot; 0 / 7 Falls</span>
+        </div>
+        <video controls playsinline preload="metadata" poster="media/multi_adavu_reel_still.jpg">
+          <source src="media/multi_adavu_reel.mp4" type="video/mp4" />
+        </video>
+        <div class="video-caption">
+          <span><strong>All 7 <em>Adavus</em> Back-to-Back:</strong> <em>Tisra Alarippu</em>, <em>Tattadavu</em>, <em>Nattadavu</em>, <em>Kuditta Mettu</em> jumps, <em>Visharu</em> turns, <em>Sarukkal</em> slides, and <em>Vasanta Jathiswaram</em> executed by a single trained checkpoint.</span>
+          <span class="meta-tag">1080p &middot; 50 fps &middot; Audio Synced</span>
+        </div>
+      </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Clip / <em>Adavu</em> Family</th>
-              <th>Choreographic Challenge</th>
+              <th>Primary Challenge</th>
               <th>Duration</th>
               <th>Falls</th>
               <th>Norm. Return</th>
               <th>Mean Joint Err</th>
-              <th>Global / Rel MPJPE</th>
+              <th>MPJPE (Glob / Rel)</th>
               <th>Final Drift</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>01_tisra_alarippu</code></td>
-              <td>Finale <em>teermanam</em> + deep <em>araimandi</em></td>
+              <td>Full <em>araimandi</em> finale + rhythmic stamps</td>
               <td>32.5 s</td>
               <td>0</td>
               <td>0.9566</td>
@@ -437,18 +655,18 @@
               <td>5.15 cm</td>
             </tr>
             <tr class="winner-row">
-              <td><code>02_tattadavu</code> <span class="badge-win">Top Return</span></td>
-              <td>Foundational <em>araimandi</em> flat-foot stamps</td>
+              <td><code>02_tattadavu</code> <span class="badge">Peak</span></td>
+              <td>Sharp flat-foot stamps in deep <em>araimandi</em></td>
               <td>17.5 s</td>
               <td>0</td>
-              <td>0.9826</td>
-              <td>0.0445 rad</td>
-              <td>3.37 / 1.35 cm</td>
+              <td><strong>0.9826</strong></td>
+              <td><strong>0.0445 rad</strong></td>
+              <td><strong>3.37 / 1.35 cm</strong></td>
               <td>3.50 cm</td>
             </tr>
             <tr>
               <td><code>03_nattadavu</code></td>
-              <td>Heel-strike stretched-leg extensions</td>
+              <td>Wide stretched heel-strikes &amp; wide arms</td>
               <td>21.5 s</td>
               <td>0</td>
               <td>0.9640</td>
@@ -458,7 +676,7 @@
             </tr>
             <tr>
               <td><code>04_kuditta_mettu</code></td>
-              <td>Toes-up / heel-drop rhythmic jumps</td>
+              <td>Rhythmic toes-up jumping &amp; landing impulses</td>
               <td>21.5 s</td>
               <td>0</td>
               <td>0.9689</td>
@@ -468,7 +686,7 @@
             </tr>
             <tr>
               <td><code>05_visharu_adavu</code></td>
-              <td>Sweeping diagonal arm arcs + torso turns</td>
+              <td>Sweeping <em>natyarambhe</em> arcs &amp; full turns</td>
               <td>21.5 s</td>
               <td>0</td>
               <td>0.9701</td>
@@ -498,7 +716,7 @@
             </tr>
             <tr class="highlight-row">
               <td><strong>Unified Mean (7 Clips)</strong></td>
-              <td><strong>1 Policy &middot; 7,468 frames @ 50 Hz (42.8 min H100)</strong></td>
+              <td><strong>1 Policy &middot; 7,468 frames @ 50 Hz</strong></td>
               <td><strong>149.4 s</strong></td>
               <td><strong>0 / 7</strong></td>
               <td><strong>0.96512</strong></td>
@@ -510,112 +728,19 @@
         </table>
       </div>
 
-      <div class="grid-2">
-        <figure class="figure-card">
-          <img src="media/multi_adavu_reel_still.jpg" alt="Unified 7-Adavu Policy performing Kuditta Mettu" loading="lazy" />
-          <figcaption><strong>Unified Policy Frame:</strong> Single 29-DoF NablaMimic actor executing <em>Kuditta Mettu</em> rhythmic toes-up jumps alongside the Kalakshetra studio dancer (<code>0.9689</code> return, <code>0</code> falls).</figcaption>
-        </figure>
-        <div class="card">
-          <div class="chart-title">Per-<em>Adavu</em> Root-Relative Body MPJPE (Unified Policy)</div>
-          <div class="chart-sub">All 7 distinct <em>adavu</em> families stay between <code>1.35 cm</code> and <code>2.41 cm</code> root-relative MPJPE under one shared policy. Sliding single-leg <em>Sarukkal</em> and stretched-leg <em>Nattadavu</em> are the hardest poses.</div>
-          <div id="adavu-bars"></div>
-        </div>
+      <div class="card">
+        <div class="chart-title">Per-<em>Adavu</em> Root-Relative Body MPJPE (Unified Policy)</div>
+        <div class="chart-sub">Every <em>adavu</em> stays between <code>1.35 cm</code> and <code>2.41 cm</code> root-relative MPJPE under one shared policy; sliding single-leg <em>Sarukkal</em> and stretched-leg <em>Nattadavu</em> are the hardest poses.</div>
+        <div id="adavu-bars"></div>
       </div>
     </section>
 
-    <!-- TRACK 1 & PHASE 3B: 3-SEED SWEEP + CONTROLLED ABLATION -->
-    <section id="results">
-      <h2>Single-Clip 3-Seed Sweep &amp; Track 1 Controlled Ablation</h2>
+    <!-- 03 · RHYTHMIC PRECISION -->
+    <section id="rhythm">
+      <div class="kicker">03 &middot; Rhythmic Precision</div>
+      <h2>Beat-Locked Predictive Phase-Lead Control</h2>
       <p class="lead">
-        On the 31.98 s <em>Tisra Alarippu</em> clip, all 3 parallel H100 seeds (5,000 updates, ~21 min each) completed 100% of frames with zero falls. We then ran a controlled <strong>Track 1 v2 ablation</strong> on Seed 2 testing relaxed GMR foot-orientation weights (<code>50 &rarr; 10</code>) plus a <code>0.5 s</code> closing <em>Samapada</em> hold.
-      </p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Run / Variant</th>
-              <th>GPU &amp; Best Ckpt</th>
-              <th>Wall Time</th>
-              <th>Falls</th>
-              <th>Norm. Return</th>
-              <th>Mean / Max Joint Err</th>
-              <th>Root Err / Drift</th>
-              <th>MPJPE Glob / Rel</th>
-              <th>Beat Lag (Abs / Signed)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>v1 &middot; Seed 0</td>
-              <td>H100 80GB &middot; u3000</td>
-              <td>21.6 m (13.0 m)</td>
-              <td>0</td>
-              <td>0.96143</td>
-              <td>0.0496 / 0.6228 rad</td>
-              <td>3.86 / 12.24 cm</td>
-              <td>4.43 / 1.45 cm</td>
-              <td>66.7 / +13.3 ms</td>
-            </tr>
-            <tr>
-              <td>v1 &middot; Seed 1</td>
-              <td>H100 80GB &middot; u5000</td>
-              <td>21.5 m</td>
-              <td>0</td>
-              <td>0.96273</td>
-              <td>0.0432 / 1.8931 rad</td>
-              <td>3.96 / 15.95 cm</td>
-              <td>4.30 / 1.29 cm</td>
-              <td>66.7 / +32.0 ms</td>
-            </tr>
-            <tr class="winner-row">
-              <td>v1 &middot; Seed 2 <span class="badge-win">Best v1</span></td>
-              <td>H100 80GB &middot; u5000</td>
-              <td>21.2 m</td>
-              <td>0</td>
-              <td>0.96376</td>
-              <td>0.0449 / 0.8376 rad</td>
-              <td>3.18 / 6.18 cm</td>
-              <td>3.67 / 1.34 cm</td>
-              <td>82.0 / +26.7 ms</td>
-            </tr>
-            <tr class="highlight-row">
-              <td>v2 Ablation &middot; Seed 2 <span class="badge-win badge-gold">Track 1</span></td>
-              <td>H100 80GB &middot; u5000</td>
-              <td>21.5 m</td>
-              <td>0</td>
-              <td>0.95800</td>
-              <td>0.0516 / <strong>0.6836 rad</strong></td>
-              <td>4.12 / 14.29 cm</td>
-              <td>4.57 / 1.45 cm</td>
-              <td><strong>66.0 / +18.7 ms</strong> (100%)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Track 1 Scientific Takeaway (Honest Ablation Finding)</h3>
-          <ul class="clean-list">
-            <li><strong>What Improved:</strong> Appending the <code>0.5 s</code> closing <em>Samapada</em> hold reduced peak finale knee error by <strong>18.4%</strong> (<code>0.8376 &rarr; 0.6836 rad</code>), cut <code>left_ankle_pitch</code> kinematic saturation by <strong>39%</strong> (<code>3.62% &rarr; 2.13%</code>), and improved beat-to-stamp sync to <code>66.0 ms</code> abs / <code>+18.7 ms</code> signed (100% match).</li>
-            <li><strong>What Traded Off &amp; Why:</strong> Lowering GMR's foot-orientation weight globally (<code>50 &rarr; 10</code>) relaxed sole flatness against the floor during stance (<code>left_ankle_roll</code> saturation rose <code>5.36% &rarr; 7.88%</code>), increasing friction slip/drift (<code>6.18 &rarr; 14.29 cm</code>) and nudging return from <code>0.9638 &rarr; 0.9580</code>.</li>
-            <li><strong>Design Prescription:</strong> Keep GMR's high flat-sole orientation weight (<code>50</code>) for crisp ground contact, while pairing it with the <code>0.5 s</code> closing <em>Samapada</em> hold and Track 4A's <code>40 ms</code> predictive beat-lead!</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="chart-title">Deterministic MuJoCo Warp Convergence Curve</div>
-          <div class="chart-sub">Normalized return vs. H100 training wall-clock time across Stage A sanity, 3 single-clip seeds, and the unified 7-<em>Adavu</em> policy.</div>
-          <svg id="curve-svg" viewBox="0 0 460 225" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- TRACK 4A: BEAT-LOCK PREDICTIVE PHASE-LEAD STUDY -->
-    <section id="beat-lock">
-      <h2>Track 4A: Beat-Locked Predictive Phase-Lead Control</h2>
-      <p class="lead">
-        Closed-loop foot-impact auditing revealed a systematic <code>+27–32 ms</code> lag behind <em>mridangam</em>/<em>nattuvangam</em> percussive onsets caused by 50 Hz PD + foot-contact settling inertia. Sweeping predictive reference phase lead <code>&Delta;t<sub>lead</sub> &isin; {0, 20, 30, 40, 60} ms</code> in real closed-loop MuJoCo Warp rollouts (zero retraining) produces a clean monotonic zero-crossing that pinpoints G1's physical <em>tattadavu</em> lag at <strong>~46 ms</strong>.
+        Auditing simulated foot-impact impulses against percussive <em>mridangam</em>/<em>nattuvangam</em> audio onsets revealed a systematic <code>+32 ms</code> lag caused by 50 Hz PD settling inertia. Sweeping predictive reference phase lead <code>&Delta;t<sub>lead</sub> &isin; {0, 20, 30, 40, 60} ms</code> at inference time (zero retraining, 0 falls) crosses zero smoothly and isolates G1's physical <em>tattadavu</em> actuation lag at <strong>~46 ms</strong>.
       </p>
 
       <div class="grid-2">
@@ -626,122 +751,122 @@
                 <th>Phase Lead</th>
                 <th>Falls</th>
                 <th>Norm. Return</th>
-                <th>Signed Lag</th>
-                <th>Med Abs Lag</th>
-                <th>Match</th>
-                <th>Drift</th>
+                <th>Final Drift</th>
+                <th>Signed Beat Lag</th>
+                <th>Med. Abs Lag</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>0 ms (Base)</td>
+                <td><code>0 ms</code> (Baseline)</td>
                 <td>0</td>
                 <td>0.96374</td>
+                <td>6.61 cm</td>
                 <td>+32.0 ms</td>
                 <td>81.3 ms</td>
-                <td>96.9%</td>
-                <td>6.61 cm</td>
               </tr>
               <tr>
-                <td>20 ms (1 step)</td>
+                <td><code>20 ms</code></td>
                 <td>0</td>
                 <td>0.96423</td>
+                <td>5.23 cm</td>
                 <td>+26.7 ms</td>
                 <td>66.7 ms</td>
-                <td>97.1%</td>
-                <td>5.23 cm</td>
               </tr>
               <tr>
-                <td>30 ms (1.5 steps)</td>
+                <td><code>30 ms</code></td>
                 <td>0</td>
                 <td>0.96378</td>
+                <td><strong>3.56 cm</strong></td>
                 <td>+13.3 ms</td>
                 <td>66.7 ms</td>
-                <td>100.0%</td>
-                <td><strong>3.56 cm</strong></td>
               </tr>
               <tr class="winner-row">
-                <td>40 ms (2 steps) <span class="badge-win">Optimal</span></td>
+                <td><code>40 ms</code> <span class="badge">Optimal</span></td>
                 <td>0</td>
                 <td><strong>0.96422</strong></td>
-                <td><strong>+6.7 ms</strong></td>
-                <td>62.7 ms</td>
-                <td>97.1%</td>
                 <td>4.23 cm</td>
+                <td><strong>+6.7 ms (-79%)</strong></td>
+                <td>62.7 ms</td>
               </tr>
               <tr>
-                <td>60 ms (3 steps)</td>
+                <td><code>60 ms</code> (Early)</td>
                 <td>0</td>
                 <td>0.96417</td>
-                <td>&minus;11.3 ms</td>
+                <td>6.44 cm</td>
+                <td>-11.3 ms</td>
                 <td><strong>46.0 ms</strong></td>
-                <td>100.0%</td>
-                <td>4.38 cm</td>
               </tr>
             </tbody>
           </table>
         </div>
-
         <div class="card">
-          <div class="chart-title">Monotonic Zero-Crossing of Closed-Loop Beat-to-Stamp Lag</div>
-          <div class="chart-sub">Predictive phase lead shifts signed lag cleanly through zero (~46 ms) with <strong>0 falls</strong> and improved return (<code>0.9642</code>) at <code>40 ms</code> lead.</div>
+          <div class="chart-title">Signed Beat-to-Stamp Latency vs. Reference Phase Lead</div>
+          <div class="chart-sub">Monotonic zero-crossing at ~<code>46 ms</code> with <strong>0 falls</strong>; <code>40 ms</code> lead cuts signed lag by <strong>79%</strong> while simultaneously improving return and drift.</div>
           <svg id="beatlock-svg" viewBox="0 0 460 215" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
     </section>
 
-    <!-- TRACK 5: 73-DOF 5-FINGER SHARPA WAVE UPGRADE & FULL 28 ASAMYUTA HASTAS -->
-    <section id="hasta">
-      <h2>Track 5: 73-DoF 5-Finger Upgrade &amp; All 28 Classical <em>Asamyuta Hastas</em></h2>
+    <!-- 04 · HAND ARTICULATION -->
+    <section id="hastas">
+      <div class="kicker">04 &middot; Hand Articulation</div>
+      <h2>73-DoF 5-Finger Upgrade &amp; All 28 Classical <em>Asamyuta Hastas</em></h2>
       <p class="lead">
-        Classical Bharatanatyam demands authentic hand mudras (<em>hastas</em>), yet Unitree G1's stock 3-finger Dex3-1 hand (7 DoF/hand) can approximate only <strong>7 / 28 (25.0%)</strong> of the <em>Abhinaya Darpana</em> canon. We retrofitted G1's wrists in MuJoCo with dual <strong>22-DoF 5-finger Sharpa Wave anthropomorphic hands</strong> (29 body + 44 independent finger DoFs = <strong>73 DoF</strong>, scaled to <code>0.82&times;</code> G1 wrist proportions with traditional <em>Alta</em>-crimson fingertip pads) and solved all <strong>28 classical <em>Asamyuta Hastas</em></strong> with box-constrained MuJoCo site-contact IK — empirically achieving <strong>28 / 28 (100.0%)</strong> parity with <strong><code>0.00 mm</code> mean pad-contact error</strong> across all 9 fingertip-to-thumb opposition mudras (companion to <a href="https://samarth777.github.io/hastabench/" target="_blank" rel="noopener" style="color:var(--accent);">HastaBench</a>).
+        Unitree G1's stock 3-finger Dex3-1 hand (7 DoF/hand) can approximate only <strong>7 / 28 (25.0%)</strong> of the classical <em>Abhinaya Darpana</em> mudra canon. Retrofitting G1's wrists in MuJoCo with dual <strong>22-DoF 5-finger Sharpa Wave anthropomorphic hands</strong> (29 body + 44 finger = <strong>73 DoF</strong>, scaled <code>0.82&times;</code> with traditional <em>Alta</em>-crimson fingertip pads) and solving all 28 mudras via box-constrained site-contact IK achieves <strong>28 / 28 (100%) parity</strong> with <strong><code>0.00 mm</code> mean contact error</strong> across all 9 opposition mudras.
       </p>
 
-      <figure class="figure-card" style="margin-bottom: 1.4rem;">
+      <div class="video-shell">
+        <div class="video-bar">
+          <div class="video-bar-title">
+            <span class="live-dot"></span>
+            All 28 Classical <em>Asamyuta Hastas</em> (<em>Abhinaya Darpana</em> Showcase)
+          </div>
+          <span class="meta-tag">73-DoF G1 in Araimandi + Orbiting Palmar Macro</span>
+        </div>
+        <video controls playsinline preload="metadata" poster="media/28_asamyuta_showcase_still.jpg">
+          <source src="media/28_asamyuta_showcase.mp4" type="video/mp4" />
+        </video>
+        <div class="video-caption">
+          <span><strong>Complete 28-Mudra Canon:</strong> Smooth transitions from 01. <em>Pataka</em> through 28. <em>Trishula</em> with live 5F vs. Dex3-1 feasibility badges and real-time IK fingertip pad-contact readouts.</span>
+          <span class="meta-tag">1080p &middot; 50 fps</span>
+        </div>
+      </div>
+
+      <figure class="figure-card">
         <a href="media/asamyuta_28_atlas.jpg" target="_blank" rel="noopener" title="Open full-resolution 2600x1806 28-Hasta Atlas">
           <img src="media/asamyuta_28_atlas.jpg" alt="Complete 7x4 Illustrated Atlas of All 28 Classical Asamyuta Hastas on 22-DoF Sharpa Wave Hand" loading="lazy" />
         </a>
-        <figcaption><strong>Illustrated HastaBench-28 Atlas (click to zoom full 2600&times;1806):</strong> All 28 canonical <em>Abhinaya Darpana</em> <em>Asamyuta Hastas</em> rendered palm-facing on the 22-DoF Sharpa Wave hand with <em>Alta</em>-crimson fingertip pads. Every single opposition mudra (<em>Mayura</em>, <em>Kapittha</em>, <em>Katakamukha</em>, <em>Mrigashirsha</em>, <em>Simhamukha</em>, <em>Bhramara</em>, <em>Hamsasya</em>, <em>Mukula</em>, <em>Trishula</em>) achieves exact millimeter pad-to-pad contact.</figcaption>
+        <figcaption><strong>Illustrated HastaBench-28 Atlas (click to zoom full 2600&times;1806):</strong> All 28 canonical <em>Asamyuta Hastas</em> rendered palm-facing on the 22-DoF Sharpa Wave hand. All 9 fingertip-to-thumb opposition mudras (<em>Mayura</em>, <em>Kapittha</em>, <em>Katakamukha</em>, <em>Mrigashirsha</em>, <em>Simhamukha</em>, <em>Bhramara</em>, <em>Hamsasya</em>, <em>Mukula</em>, <em>Trishula</em>) converge to exact millimeter pad contact (<code>0.00 mm</code> mean error).</figcaption>
       </figure>
 
-      <div class="grid-2" style="margin-bottom: 1.4rem;">
-        <figure class="figure-card">
-          <img src="media/73dof_alarippu_sidebyside_still.jpg" alt="Side-by-side Original Kalakshetra Dancer vs 73-DoF Unitree G1 performing Tisra Alarippu with Tripataka and Katakamukha hastas and live palm-locked macro PiP" loading="lazy" />
-          <figcaption><strong>Side-by-Side 73-DoF <em>Tisra Alarippu</em> + Palm-Locked Macro PiP:</strong> Original dancer frame-locked with the closed-loop 29-DoF NablaMimic physics body &amp; asymmetric 5-finger mudras (Left: <em>Katakamukha</em>, Right: <em>Tripataka</em>) — both side-by-side and solo views are available in the video switcher above.</figcaption>
-        </figure>
-        <figure class="figure-card">
-          <img src="media/28_asamyuta_showcase_still.jpg" alt="73-DoF Unitree G1 in Araimandi presenting Mayura with macro close-up showing ring-to-thumb IK pad contact" loading="lazy" />
-          <figcaption><strong>28-<em>Asamyuta</em> Showcase Frame (05. <em>Mayura</em> — Peacock):</strong> Ring fingertip locked onto thumb pad at <code>14.0 mm</code> (<code>0.00 mm</code> IK error) while index, middle, and pinky fan upright — impossible on 3-finger Dex3-1.</figcaption>
-        </figure>
-      </div>
-
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom:0;">
         <table>
           <thead>
             <tr>
               <th>Hand Architecture</th>
               <th>Fingers / DoF (Per Hand)</th>
-              <th>Whole-Body G1 DoF</th>
-              <th><em>HastaBench-28</em> Pass Rate</th>
-              <th>9 Opposition Mudras (IK Contact Err)</th>
-              <th>Key Expressiveness Verdict</th>
+              <th>Full G1 DoF</th>
+              <th><em>HastaBench-28</em> Pass</th>
+              <th>9 Opposition Mudras (IK Err)</th>
+              <th>Expressiveness Verdict</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Unitree Dex3-1 (Track 4B Baseline)</td>
+              <td>Unitree Dex3-1 (Stock Baseline)</td>
               <td>3 fingers &middot; 7 DoF</td>
               <td>43 DoF</td>
               <td>7 / 28 (25.0%)</td>
-              <td>N/A (missing ring &amp; pinky)</td>
+              <td>N/A (no ring / pinky)</td>
               <td>Cannot form <em>Mayura</em>, <em>Tripataka</em>, <em>Simhamukha</em>, <em>Alapadma</em>, <em>Trishula</em></td>
             </tr>
             <tr class="winner-row">
-              <td>Sharpa Wave 5-Finger (Track 5 Upgrade) <span class="badge-win">100%</span></td>
+              <td>Sharpa Wave 5-Finger Upgrade <span class="badge">100%</span></td>
               <td>5 fingers &middot; 22 DoF</td>
               <td><strong>73 DoF</strong></td>
               <td><strong>28 / 28 (100.0%)</strong></td>
-              <td><strong>0.00 mm mean err</strong> (13–20 mm pad touch)</td>
+              <td><strong>0.00 mm mean err</strong></td>
               <td>Full <em>Abhinaya Darpana</em> parity with independent DIP/PIP + pinky CMC arch</td>
             </tr>
           </tbody>
@@ -749,55 +874,175 @@
       </div>
     </section>
 
-    <!-- BIOMECHANICS -->
-    <section id="biomechanics">
-      <h2>Biomechanical Bottleneck Audit</h2>
-      <div class="grid-2">
-        <div class="card">
-          <div class="chart-title">Per-Body Global MPJPE Across All 14 Tracked Links (Seed 2)</div>
-          <div class="chart-sub">Ankle links (<code>5.65 cm</code> L, <code>4.56 cm</code> R) dominate error during sharp <em>tattadavu</em> impacts; pelvis, torso &amp; arms stay within <code>3.1–3.7 cm</code>.</div>
-          <div id="mpjpe-bars"></div>
+    <!-- 05 · BIOMECHANICS, ABLATIONS & EARLIER BASELINES (CLEAN 3-TAB VIEW) -->
+    <section id="ablations">
+      <div class="kicker">05 &middot; Analysis &amp; Ablations</div>
+      <h2>Biomechanics, Controlled Ablations &amp; Earlier Baselines</h2>
+      <p class="lead">
+        Detailed biomechanical audits, multi-seed convergence checks, controlled retargeting ablations, and earlier pipeline diagnostic videos are grouped cleanly below for deeper inspection.
+      </p>
+
+      <div class="sec-tabs" role="tablist">
+        <button class="sec-tab active" data-pane="pane-bio">Biomechanical Audit &amp; Convergence</button>
+        <button class="sec-tab" data-pane="pane-ablation">3-Seed Sweep &amp; Ankle-IK Ablation</button>
+        <button class="sec-tab" data-pane="pane-baselines">Earlier &amp; Diagnostic Videos</button>
+      </div>
+
+      <!-- TAB A: BIOMECHANICAL AUDIT -->
+      <div id="pane-bio" class="sec-pane active">
+        <div class="grid-2" style="margin-bottom: 1.25rem;">
+          <div class="card">
+            <div class="chart-title">Per-Body Global MPJPE (All 14 Tracked Links, Seed 2)</div>
+            <div class="chart-sub">Ankle links (<code>5.65 cm</code> L, <code>4.56 cm</code> R) dominate error during crisp <em>tattadavu</em> impacts; pelvis, torso &amp; arms stay within <code>3.1–3.7 cm</code>.</div>
+            <div id="mpjpe-bars"></div>
+          </div>
+          <div class="card">
+            <div class="chart-title">Kinematic Joint-Limit Saturation (2% Margin, Menagerie G1)</div>
+            <div class="chart-sub">All 6 hip joints show <strong>0.0% saturation</strong> (G1 hip yaw &plusmn;2.76 rad); true limits are shoulder roll (<em>Anjali</em>) and ankle roll/pitch (<em>Araimandi</em>).</div>
+            <div id="sat-bars"></div>
+          </div>
         </div>
         <div class="card">
-          <div class="chart-title">Kinematic Joint-Limit Saturation (2% Margin, Menagerie G1)</div>
-          <div class="chart-sub">All 6 hip joints show <strong>0.0% saturation</strong> (G1 hip yaw &plusmn;2.76 rad); true limits are shoulder roll (<em>Anjali</em>) and ankle roll/pitch (<em>Araimandi</em>).</div>
-          <div id="sat-bars"></div>
+          <div class="chart-title">Deterministic MuJoCo Warp Convergence Curves (1&times; H100 80GB)</div>
+          <div class="chart-sub">Normalized return vs. training wall-clock time across single-clip sanity, Seed 2 convergence, and the unified 7-<em>Adavu</em> policy.</div>
+          <svg id="curve-svg" viewBox="0 0 680 230" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <!-- TAB B: 3-SEED SWEEP & ANKLE-IK ABLATION -->
+      <div id="pane-ablation" class="sec-pane">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Run / Variant</th>
+                <th>Best Ckpt &amp; Wall Time</th>
+                <th>Falls</th>
+                <th>Norm. Return</th>
+                <th>Mean / Max Joint Err</th>
+                <th>Root Err / Drift</th>
+                <th>MPJPE (Glob / Rel)</th>
+                <th>Beat Lag (Abs / Signed)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Single-Clip &middot; Seed 0</td>
+                <td>u3000 &middot; 21.6 m</td>
+                <td>0</td>
+                <td>0.96143</td>
+                <td>0.0496 / 0.6228 rad</td>
+                <td>3.86 / 12.24 cm</td>
+                <td>4.43 / 1.45 cm</td>
+                <td>66.7 / +13.3 ms</td>
+              </tr>
+              <tr>
+                <td>Single-Clip &middot; Seed 1</td>
+                <td>u5000 &middot; 21.5 m</td>
+                <td>0</td>
+                <td>0.96273</td>
+                <td>0.0432 / 1.8931 rad</td>
+                <td>3.96 / 15.95 cm</td>
+                <td>4.30 / 1.29 cm</td>
+                <td>66.7 / +32.0 ms</td>
+              </tr>
+              <tr class="winner-row">
+                <td>Single-Clip &middot; Seed 2 <span class="badge">Winner</span></td>
+                <td>u5000 &middot; 21.2 m</td>
+                <td>0</td>
+                <td><strong>0.96376</strong></td>
+                <td>0.0449 / 0.8376 rad</td>
+                <td><strong>3.18 / 6.18 cm</strong></td>
+                <td><strong>3.67 / 1.34 cm</strong></td>
+                <td>82.0 / +26.7 ms</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Ankle-IK + 0.5s Outro Ablation <span class="badge badge-gold">Ablation</span></td>
+                <td>u5000 &middot; 21.5 m</td>
+                <td>0</td>
+                <td>0.95800</td>
+                <td>0.0516 / <strong>0.6836 rad</strong></td>
+                <td>4.12 / 14.29 cm</td>
+                <td>4.57 / 1.45 cm</td>
+                <td><strong>66.0 / +18.7 ms</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Controlled Retargeting Ablation Takeaway</h3>
+          <ul class="clean-list">
+            <li><strong>What Improved:</strong> Appending a <code>0.5 s</code> closing <em>Samapada</em> hold cut peak finale knee error by <strong>18.4%</strong> (<code>0.8376 &rarr; 0.6836 rad</code>), reduced <code>left_ankle_pitch</code> kinematic saturation by <strong>39%</strong> (<code>3.62% &rarr; 2.13%</code>), and improved raw beat sync to <code>66.0 / +18.7 ms</code>.</li>
+            <li><strong>What Traded Off:</strong> Globally relaxing GMR's foot-orientation weight (<code>50 &rarr; 10</code>) reduced sole flatness against the floor (<code>left_ankle_roll</code> saturation rose <code>5.36% &rarr; 7.88%</code>), increasing friction slip/drift (<code>6.18 &rarr; 14.29 cm</code>).</li>
+            <li><strong>Design Prescription:</strong> Retain GMR's high flat-sole orientation weight (<code>50</code>) for crisp ground contact, paired with the <code>0.5 s</code> closing <em>Samapada</em> hold and <code>40 ms</code> predictive Beat-Lock phase lead.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- TAB C: EARLIER & DIAGNOSTIC VIDEOS -->
+      <div id="pane-baselines" class="sec-pane">
+        <div class="video-shell" style="margin-bottom: 0;">
+          <div class="video-bar">
+            <div class="video-bar-title">Pipeline Verification &amp; Earlier Baselines</div>
+            <div class="pill-toggle" role="tablist">
+              <button class="pill-btn active" data-target="base" data-src="media/final_3panel.mp4" data-poster="media/final_3panel_araimandi.jpg" data-cap="<strong>3-Panel Tisra Alarippu Comparison:</strong> Original Dancer | Retargeted G1 Kinematic Reference | Winning 29-DoF Seed 2 Physics Policy in MuJoCo Warp (0 falls, 0.9638 return).">
+                3-Panel Comparison
+              </button>
+              <button class="pill-btn" data-target="base" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>43-DoF Unitree Dex3-1 (3-Finger) Baseline:</strong> Earlier 3-finger hand baseline illustrating why upgrading to 5-finger Sharpa Wave hands was required for full 28-hasta fidelity.">
+                43-DoF Dex3-1 Baseline
+              </button>
+              <button class="pill-btn" data-target="base" data-src="media/kinematic_preview.mp4" data-poster="media/preview_araimandi.jpg" data-cap="<strong>Kinematic Retargeting Verification:</strong> Pre-training check verifying headless GMR retargeting, Savitzky-Golay smoothing, 2% joint-limit clamping, FK floor snapping, and 1.0 s Samapada ramp.">
+                Kinematic Preview
+              </button>
+            </div>
+          </div>
+          <video id="base-video" controls playsinline preload="metadata" poster="media/final_3panel_araimandi.jpg">
+            <source src="media/final_3panel.mp4" type="video/mp4" />
+          </video>
+          <div class="video-caption">
+            <span id="base-cap"><strong>3-Panel Tisra Alarippu Comparison:</strong> Original Dancer | Retargeted G1 Kinematic Reference | Winning 29-DoF Seed 2 Physics Policy in MuJoCo Warp (0 falls, 0.9638 return).</span>
+            <span class="meta-tag">1080p &middot; 50 fps</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- REPRODUCE & BIBTEX -->
+    <!-- 06 · REPRODUCIBILITY, DATA & CITATION -->
     <section id="reproduce">
-      <h2>Reproducibility (IBM Spectrum LSF)</h2>
+      <div class="kicker">06 &middot; Code, Data &amp; Citation</div>
+      <h2>Reproducibility &amp; Evaluation Artifacts</h2>
+
+      <div class="data-strip">
+        <a class="data-pill" href="data/multi_adavu_eval.json" target="_blank" rel="noopener">multi_adavu_eval.json</a>
+        <a class="data-pill" href="data/hastabench_28_empirical.json" target="_blank" rel="noopener">hastabench_28_empirical.json</a>
+        <a class="data-pill" href="data/beat_lock_study.json" target="_blank" rel="noopener">beat_lock_study.json</a>
+        <a class="data-pill" href="data/eval_metrics_v2_ablation.json" target="_blank" rel="noopener">eval_metrics_v2_ablation.json</a>
+        <a class="data-pill" href="data/hasta_dex3_audit.json" target="_blank" rel="noopener">hasta_dex3_audit.json</a>
+        <a class="data-pill" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/BIOMECHANICS.md" target="_blank" rel="noopener">BIOMECHANICS.md</a>
+      </div>
+
       <div class="code-header">
-        <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);">End-to-End LSF Pipeline (Phases 0–4 + Tracks 1, 2, 4)</span>
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);">IBM Spectrum LSF Quickstart (NVIDIA H100 80GB)</span>
         <button class="copy-btn" data-copy="repro-code">Copy Commands</button>
       </div>
       <pre id="repro-code">git clone https://github.com/samarth777/bharatanatyam_g1.git
 cd bharatanatyam_g1 &amp;&amp; source env/cluster_env.sh
 
-make phase0 &amp;&amp; make phase0-verify          # Build NablaMimic/GVHMR/GMR &amp; compile NablaEngine sm_90
-make phase1 &amp;&amp; make phase2                 # GVHMR 3D SMPL-X + headless GMR + Bharatanatyam postproc
-make phase3-sweep &amp;&amp; make phase4           # 3-seed H100 sweep + deterministic Warp eval + 3-panel render
+make phase0 &amp;&amp; make phase0-verify                 # Build NablaMimic / GVHMR / GMR &amp; compile NablaEngine sm_90
+make phase1 &amp;&amp; make phase2                        # 3D SMPL-X extraction + headless GMR + Bharatanatyam postproc
+bsub &lt; jobs/07_train_multi_adavu.lsf              # Train unified 7-adavu policy (10k updates, 0/7 falls)
+bsub &lt; jobs/09_eval_multi_adavu.lsf               # Deterministic Warp eval, rhythm audit &amp; 7-adavu reel
+bsub &lt; jobs/08_track4_beatlock_and_hasta.lsf      # Beat-lock predictive phase-lead study (0..60 ms)
+bsub &lt; jobs/10_build_and_verify_28_hastas.lsf     # Build 73-DoF G1+Sharpa MJCF, IK-verify all 28 Hastas &amp; Atlas
+bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf     # Render 73-DoF Alarippu + 28 Asamyuta Showcase (1080p 50fps)</pre>
 
-bsub &lt; jobs/05_track1_ablation_v2.lsf      # Track 1: Controlled ankle-IK + 0.5s Samapada outro ablation
-bsub &lt; jobs/06_multi_adavu_extract_retarget.lsf  # Track 2: 7-adavu library prep (7,468 frames @ 50 Hz)
-bsub &lt; jobs/07_train_multi_adavu.lsf       # Track 2: Unified 7-adavu policy (10k updates, 0/7 falls)
-bsub &lt; jobs/09_eval_multi_adavu.lsf        # Track 2: Per-adavu Warp eval, rhythm audit &amp; EGL renders
-bsub &lt; jobs/08_track4_beatlock_and_hasta.lsf     # Track 4A: Beat-lock sweep + Track 4B: 43-DoF Dex3-1 baseline
-bsub &lt; jobs/10_build_and_verify_28_hastas.lsf    # Track 5: Build 73-DoF G1+Sharpa MJCF, IK-verify 28 Hastas &amp; Atlas
-bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf    # Track 5: Render 73-DoF Alarippu + 28 Asamyuta Showcase (1080p 50fps)</pre>
-    </section>
-
-    <section id="bibtex">
-      <h2>Citation</h2>
       <div class="code-header">
-        <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);">BibTeX</span>
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);">BibTeX</span>
         <button class="copy-btn" data-copy="bibtex-code">Copy BibTeX</button>
       </div>
-      <pre id="bibtex-code">@software{samarth2026natyamimic,
+      <pre id="bibtex-code" style="margin-bottom:0;">@software{samarth2026natyamimic,
   author       = {Samarth},
-  title        = {{NatyaMimic}: Multi-Adavu Bharatanatyam Humanoid Dance on {Unitree G1} with {NablaMimic}},
+  title        = {{NatyaMimic}: Physics-Based Bharatanatyam Humanoid Dance on {Unitree G1}},
   year         = {2026},
   month        = dec,
   url          = {https://github.com/samarth777/bharatanatyam_g1},
@@ -811,26 +1056,46 @@ bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf    # Track 5: Render 73-DoF Ala
       Built with <a href="https://github.com/sailab-ai/NablaMimic" target="_blank" rel="noopener">NablaMimic</a>,
       <a href="https://github.com/YanjieZe/GMR" target="_blank" rel="noopener">GMR</a>,
       <a href="https://github.com/zju3dv/GVHMR" target="_blank" rel="noopener">GVHMR</a>, and
-      <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a>.
+      <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a> (Unitree G1 &amp; Sharpa Wave).
       &middot; Companion hand benchmark: <a href="https://samarth777.github.io/hastabench/" target="_blank" rel="noopener">HastaBench</a>.
     </div>
   </footer>
 
   <script>
-    // Video tab switcher
-    const videoEl = document.getElementById("main-video");
-    const capEl = document.getElementById("video-cap");
-    document.querySelectorAll(".video-tab").forEach((btn) => {
+    // Video toggle buttons (supports both hero toggle and Section 05 baseline switcher)
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".video-tab").forEach((b) => b.classList.remove("active"));
+        const group = btn.dataset.target;
+        const vid = document.getElementById(`${group}-video`);
+        const cap = document.getElementById(`${group}-cap`);
+        btn.parentElement.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const wasPlaying = !videoEl.paused;
-        videoEl.pause();
-        videoEl.poster = btn.dataset.poster;
-        videoEl.querySelector("source").src = btn.dataset.src;
-        videoEl.load();
-        capEl.innerHTML = btn.dataset.cap;
-        if (wasPlaying) videoEl.play().catch(() => {});
+        const wasPlaying = !vid.paused;
+        const curTime = vid.currentTime;
+        vid.pause();
+        vid.poster = btn.dataset.poster;
+        vid.querySelector("source").src = btn.dataset.src;
+        vid.load();
+        cap.innerHTML = btn.dataset.cap;
+        // For hero Side-by-Side <-> Solo toggle, keep playback timestamp seamless!
+        if (group === "hero" && curTime > 0.2) {
+          vid.addEventListener("loadedmetadata", () => {
+            try { vid.currentTime = Math.min(curTime, vid.duration - 0.1); } catch (_) {}
+            if (wasPlaying) vid.play().catch(() => {});
+          }, { once: true });
+        } else if (wasPlaying) {
+          vid.play().catch(() => {});
+        }
+      });
+    });
+
+    // Section 05 Analysis & Ablation tabs
+    document.querySelectorAll(".sec-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".sec-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".sec-pane").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.pane).classList.add("active");
       });
     });
 
@@ -889,44 +1154,6 @@ bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf    # Track 5: Render 73-DoF Ala
       { k: "all 6 hip joints", v: 0.0, dec: 1 },
     ], 18.0, (r) => (r.k.includes("shoulder") ? "#b07d2b" : "#9b1b30"), "%");
 
-    // Convergence Curve SVG
-    (function renderCurve() {
-      const svg = document.getElementById("curve-svg");
-      const W = 460, H = 225, padL = 46, padR = 14, padT = 14, padB = 34;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const sx = (x) => padL + (x / 44) * plotW;
-      const sy = (y) => padT + (1 - (y - 0.915) / 0.058) * plotH;
-
-      const series = [
-        { name: "Stage A Sanity", color: "#94a3b8", dash: "4,3", pts: [[1.14, 0.9220], [2.29, 0.9529], [4.42, 0.9606], [8.40, 0.9630]] },
-        { name: "Single-Clip Seed 2", color: "#9b1b30", pts: [[4.32, 0.95823], [8.57, 0.96225], [12.77, 0.96252], [16.99, 0.96322], [21.20, 0.96376]] },
-        { name: "Unified 7-Adavu (0/7 Falls)", color: "#0f766e", width: 2.5, pts: [[8.78, 0.96076], [17.30, 0.96275], [25.82, 0.96374], [34.30, 0.96383], [42.76, 0.96512]] },
-      ];
-
-      let html = "";
-      [0.92, 0.93, 0.94, 0.95, 0.96, 0.97].forEach((yv) => {
-        const y = sy(yv);
-        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ece7dd" stroke-width="1"/>`;
-        html += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#737373" font-family="JetBrains Mono, monospace">${yv.toFixed(2)}</text>`;
-      });
-      [0, 10, 20, 30, 40].forEach((xv) => {
-        const x = sx(xv);
-        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f3efe7" stroke-width="1"/>`;
-        html += `<text x="${x}" y="${H - padB + 14}" text-anchor="middle" font-size="9.5" fill="#737373" font-family="JetBrains Mono, monospace">${xv}m</text>`;
-      });
-      html += `<text x="${padL + plotW / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#525252">H100 Training Wall-Clock Time (minutes)</text>`;
-
-      series.forEach((s, i) => {
-        const d = s.pts.map((p, k) => `${k === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
-        html += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.9}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
-        s.pts.forEach((p) => (html += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="2.7" fill="${s.color}"/>`));
-        const oy = padT + 114 + i * 16;
-        html += `<line x1="${padL + 10}" y1="${oy}" x2="${padL + 28}" y2="${oy}" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
-        html += `<text x="${padL + 34}" y="${oy + 3.5}" font-size="10" fill="#374151">${s.name}</text>`;
-      });
-      svg.innerHTML = html;
-    })();
-
     // Beat-Lock Zero-Crossing SVG
     (function renderBeatLock() {
       const svg = document.getElementById("beatlock-svg");
@@ -956,6 +1183,44 @@ bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf    # Track 5: Render 73-DoF Ala
         const hi = p[0] === 40;
         html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${hi ? 4.8 : 3.3}" fill="${hi ? "#0f766e" : "#9b1b30"}"/>`;
         html += `<text x="${(cx + (p[0] === 60 ? -6 : 6)).toFixed(1)}" y="${(cy - 7).toFixed(1)}" text-anchor="${p[0] === 60 ? "end" : "start"}" font-size="9.5" font-weight="${hi ? "700" : "500"}" fill="${hi ? "#0f766e" : "#171717"}" font-family="JetBrains Mono, monospace">${p[1] > 0 ? "+" : ""}${p[1]}ms</text>`;
+      });
+      svg.innerHTML = html;
+    })();
+
+    // Convergence Curve SVG (wider crisp viewBox for Tab A)
+    (function renderCurve() {
+      const svg = document.getElementById("curve-svg");
+      const W = 680, H = 230, padL = 52, padR = 20, padT = 16, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const sx = (x) => padL + (x / 44) * plotW;
+      const sy = (y) => padT + (1 - (y - 0.915) / 0.058) * plotH;
+
+      const series = [
+        { name: "Diagnostic Sanity (1 clip)", color: "#94a3b8", dash: "4,3", pts: [[1.14, 0.9220], [2.29, 0.9529], [4.42, 0.9606], [8.40, 0.9630]] },
+        { name: "Single-Clip Seed 2 (Tisra Alarippu)", color: "#9b1b30", pts: [[4.32, 0.95823], [8.57, 0.96225], [12.77, 0.96252], [16.99, 0.96322], [21.20, 0.96376]] },
+        { name: "Unified 7-Adavu Policy (0/7 Falls)", color: "#0f766e", width: 2.6, pts: [[8.78, 0.96076], [17.30, 0.96275], [25.82, 0.96374], [34.30, 0.96383], [42.76, 0.96512]] },
+      ];
+
+      let html = "";
+      [0.92, 0.93, 0.94, 0.95, 0.96, 0.97].forEach((yv) => {
+        const y = sy(yv);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ece7dd" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 3}" text-anchor="end" font-size="10" fill="#737373" font-family="JetBrains Mono, monospace">${yv.toFixed(2)}</text>`;
+      });
+      [0, 10, 20, 30, 40].forEach((xv) => {
+        const x = sx(xv);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f3efe7" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${H - padB + 15}" text-anchor="middle" font-size="10" fill="#737373" font-family="JetBrains Mono, monospace">${xv} min</text>`;
+      });
+      html += `<text x="${padL + plotW / 2}" y="${H - 3}" text-anchor="middle" font-size="10.5" fill="#525252">H100 80GB Training Wall-Clock Time</text>`;
+
+      series.forEach((s, i) => {
+        const d = s.pts.map((p, k) => `${k === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+        html += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+        s.pts.forEach((p) => (html += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.1" fill="${s.color}"/>`));
+        const oy = padT + 114 + i * 18;
+        html += `<line x1="${padL + 16}" y1="${oy}" x2="${padL + 38}" y2="${oy}" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+        html += `<text x="${padL + 46}" y="${oy + 3.5}" font-size="10.5" fill="#374151">${s.name}</text>`;
       });
       svg.innerHTML = html;
     })();
