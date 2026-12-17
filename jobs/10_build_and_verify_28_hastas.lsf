@@ -1,0 +1,19 @@
+#!/bin/bash
+#BSUB -J natya_28hastas
+#BSUB -q normal
+#BSUB -n 4
+#BSUB -M 16
+#BSUB -W 00:20
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -R "select[hname!='cccxc712' && hname!='cccxc709'] span[hosts=1]"
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/10_28hastas.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/10_28hastas.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "=== Job $LSB_JOBID on $(hostname) ==="
+"$WORK_DIR/venvs/gmr/bin/python" scripts/build_g1_sharpa_model.py
+"$WORK_DIR/venvs/gmr/bin/python" scripts/hasta_library_28.py
+echo "=== DONE 28-Hasta IK Audit & Atlas ==="

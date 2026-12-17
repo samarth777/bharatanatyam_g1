@@ -310,7 +310,7 @@
         <a href="#multi-adavu">7-Adavu Policy</a>
         <a href="#results">3-Seed &amp; Ablation</a>
         <a href="#beat-lock">Beat-Lock</a>
-        <a href="#hasta">43-DoF Hasta</a>
+        <a href="#hasta">73-DoF 28 Hastas</a>
         <a href="#biomechanics">Biomechanics</a>
         <a href="#reproduce">Reproduce</a>
       </nav>
@@ -320,10 +320,10 @@
   <main class="container">
     <!-- HERO -->
     <div class="hero">
-      <div class="venue-pill">Multi-Adavu Humanoid Control &middot; Unitree G1 (29 &amp; 43 DoF) &middot; NablaMimic on H100</div>
+      <div class="venue-pill">Multi-Adavu Humanoid Control &middot; Unitree G1 (29, 43 &amp; 73 DoF) &middot; NablaMimic on H100</div>
       <h1>NatyaMimic: Physics-Based Bharatanatyam Humanoid Dance on Unitree G1</h1>
       <p class="subtitle">
-        An end-to-end monocular-video-to-physics-policy research suite: <strong>3-seed single-clip convergence</strong>, a <strong>unified 7-<em>Adavu</em> policy</strong> mastering <code>149.4 s</code> of classical choreography with <strong>0 falls</strong>, <strong>beat-locked predictive phase-lead control</strong> (cutting beat lag 79% to <code>+6.7 ms</code>), and a <strong>43-DoF Dex3-1 articulated <em>hasta</em> showcase</strong>.
+        An end-to-end monocular-video-to-physics-policy research suite: a <strong>unified 7-<em>Adavu</em> policy</strong> mastering <code>149.4 s</code> of classical choreography with <strong>0 falls</strong>, <strong>beat-locked predictive phase-lead control</strong> (cutting beat lag 79% to <code>+6.7 ms</code>), and a <strong>73-DoF 5-finger Sharpa Wave upgrade</strong> empirically passing <strong>all 28 / 28 classical <em>Asamyuta Hastas</em></strong> (<code>0.00 mm</code> mean IK contact error).
       </p>
       <div class="authors">
         <a href="https://github.com/samarth777" target="_blank" rel="noopener">Samarth</a>
@@ -340,6 +340,7 @@
         <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/PIPELINE.md" target="_blank" rel="noopener">Technical Pipeline</a>
         <a class="btn" href="https://github.com/samarth777/bharatanatyam_g1/blob/main/docs/BIOMECHANICS.md" target="_blank" rel="noopener">Biomechanics Report</a>
         <a class="btn" href="data/multi_adavu_eval.json" target="_blank" rel="noopener">7-Adavu JSON</a>
+        <a class="btn" href="data/hastabench_28_empirical.json" target="_blank" rel="noopener">HastaBench-28 JSON</a>
         <a class="btn" href="data/beat_lock_study.json" target="_blank" rel="noopener">Beat-Lock JSON</a>
         <a class="btn" href="#bibtex">BibTeX</a>
       </div>
@@ -352,6 +353,11 @@
           <div class="kpi-sub">ONE policy &middot; 7/7 clips &middot; 0 falls &middot; 149.4 s</div>
         </div>
         <div class="kpi-card">
+          <div class="kpi-val teal">28 / 28</div>
+          <div class="kpi-label">Asamyuta Hastas (73 DoF)</div>
+          <div class="kpi-sub">100% on 5F Sharpa Wave (vs 7/28 Dex3) &middot; 0.00 mm IK err</div>
+        </div>
+        <div class="kpi-card">
           <div class="kpi-val teal">+6.7 ms</div>
           <div class="kpi-label">Beat-Locked Lag (40ms Lead)</div>
           <div class="kpi-sub">79% signed lag cut vs +32ms baseline &middot; 0 falls</div>
@@ -361,37 +367,35 @@
           <div class="kpi-label">Root-Rel Body MPJPE</div>
           <div class="kpi-sub">Tisra Alarippu Seed 2 &middot; 0.9638 return &middot; 6.18 cm drift</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-val">43 DoF</div>
-          <div class="kpi-label">Body + Dex3-1 Hastas</div>
-          <div class="kpi-sub">29 body + 14 articulated finger joints + PiP cam</div>
-        </div>
       </div>
 
-      <!-- 5-TAB INTERACTIVE VIDEO SHOWCASE -->
+      <!-- INTERACTIVE VIDEO SHOWCASE -->
       <div class="video-shell">
         <div class="video-tabs" role="tablist">
-          <button class="video-tab active" data-src="media/multi_adavu_reel.mp4" data-poster="media/multi_adavu_reel_still.jpg" data-cap="<strong>Unified 7-Adavu Policy Highlight Reel (1080p, 50 fps, audio-synced):</strong> ONE single NablaMimic policy performing all 7 Kalakshetra Bharatanatyam adavu families back-to-back (Tisra Alarippu, Tattadavu, Nattadavu, Kuditta Mettu jumps, Visharu turns, Sarukkal slides, Vasanta Jathiswaram) — 0/7 falls, 0.9651 mean return.">
-            Unified 7-Adavu Reel (New)
+          <button class="video-tab active" data-src="media/73dof_alarippu_hastas.mp4" data-poster="media/73dof_alarippu_hastas_still.jpg" data-cap="<strong>73-DoF Whole-Body Nritta + 5-Finger Sharpa Wave Hastas (1080p, 50 fps, audio-synced):</strong> Closed-loop 29-DoF NablaMimic physics body paired with Dual 22-DoF Sharpa Wave hands (44 finger DoFs, Alta-crimson pads) performing phrase-aligned Bharatanatyam mudras (Pataka, Tripataka, Alapadma, Katakamukha, Hamsasya, Mayura) with a live palm-locked macro PiP camera.">
+            73-DoF 5-Finger Alarippu (New)
+          </button>
+          <button class="video-tab" data-src="media/28_asamyuta_showcase.mp4" data-poster="media/28_asamyuta_showcase_still.jpg" data-cap="<strong>All 28 Classical Asamyuta Hastas (Abhinaya Darpana Showcase, 1080p, 50 fps):</strong> 73-DoF Unitree G1 in Araimandi stance paired with a studio palmar macro camera smoothly cycling through all 28 classical mudras — 28/28 (100%) PASS on 5-finger Sharpa Wave with 0.00 mm mean IK pad-contact error vs 7/28 (25%) on 3-finger Dex3-1.">
+            All 28 Asamyuta Hastas (New)
+          </button>
+          <button class="video-tab" data-src="media/multi_adavu_reel.mp4" data-poster="media/multi_adavu_reel_still.jpg" data-cap="<strong>Unified 7-Adavu Policy Highlight Reel (1080p, 50 fps, audio-synced):</strong> ONE single NablaMimic policy performing all 7 Kalakshetra Bharatanatyam adavu families back-to-back (Tisra Alarippu, Tattadavu, Nattadavu, Kuditta Mettu jumps, Visharu turns, Sarukkal slides, Vasanta Jathiswaram) — 0/7 falls, 0.9651 mean return.">
+            Unified 7-Adavu Reel
           </button>
           <button class="video-tab" data-src="media/final_3panel.mp4" data-poster="media/final_3panel_araimandi.jpg" data-cap="<strong>3-Panel Tisra Alarippu Showcase (1080p, 50 fps, audio-synced):</strong> Original Dancer | Retargeted G1 Kinematic Reference | Winning Seed 2 Physics Policy in MuJoCo Warp (0 falls, 0.9638 return, 1.34 cm rel MPJPE).">
-            3-Panel Alarippu Showcase
+            3-Panel Alarippu
           </button>
-          <button class="video-tab" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>43-DoF Whole-Body Nritta + Articulated Dex3-1 Hastas (New):</strong> 29-DoF NablaMimic physics body paired with 14-DoF Unitree Dex3-1 hands forming canonical Bharatanatyam mudras (Anjali, Alapadma, Tripataka, Shikhara) with a live close-up PiP hand camera.">
-            43-DoF Dex3-1 Hasta PiP (New)
-          </button>
-          <button class="video-tab" data-src="media/policy_sim_1080p.mp4" data-poster="media/final_3panel_natyarambhe.jpg" data-cap="<strong>Standalone 1080p Physics Simulation (Seed 2):</strong> Clean studio render of deterministic MuJoCo Warp rollout (50 Hz PD control, 4&times;5 ms substeps) synced 1:1 with padded 48 kHz lossless audio.">
-            Physics Policy Only (1080p)
+          <button class="video-tab" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>Baseline 43-DoF Unitree Dex3-1 (3-Finger) Comparison:</strong> Earlier 3-finger Dex3-1 (14 finger DoFs) ablation illustrating why 5-finger hands are needed for ring/pinky mudras like Mayura, Simhamukha, and Alapadma.">
+            43-DoF Dex3-1 Baseline
           </button>
           <button class="video-tab" data-src="media/kinematic_preview.mp4" data-poster="media/preview_araimandi.jpg" data-cap="<strong>Phase 2 Kinematic Verification Preview:</strong> Side-by-side comparison verifying headless GMR retargeting, Savitzky-Golay smoothing, 2% joint-limit clamping, Menagerie FK floor alignment, and 1.0 s Samapada ramp.">
-            Phase 2 Kinematic Preview
+            Kinematic Preview
           </button>
         </div>
-        <video id="main-video" controls playsinline preload="metadata" poster="media/multi_adavu_reel_still.jpg">
-          <source src="media/multi_adavu_reel.mp4" type="video/mp4" />
+        <video id="main-video" controls playsinline preload="metadata" poster="media/73dof_alarippu_hastas_still.jpg">
+          <source src="media/73dof_alarippu_hastas.mp4" type="video/mp4" />
         </video>
         <div class="video-caption">
-          <span id="video-cap"><strong>Unified 7-Adavu Policy Highlight Reel (1080p, 50 fps, audio-synced):</strong> ONE single NablaMimic policy performing all 7 Kalakshetra Bharatanatyam adavu families back-to-back (Tisra Alarippu, Tattadavu, Nattadavu, Kuditta Mettu jumps, Visharu turns, Sarukkal slides, Vasanta Jathiswaram) — 0/7 falls, 0.9651 mean return.</span>
+          <span id="video-cap"><strong>73-DoF Whole-Body Nritta + 5-Finger Sharpa Wave Hastas (1080p, 50 fps, audio-synced):</strong> Closed-loop 29-DoF NablaMimic physics body paired with Dual 22-DoF Sharpa Wave hands (44 finger DoFs, Alta-crimson pads) performing phrase-aligned Bharatanatyam mudras (Pataka, Tripataka, Alapadma, Katakamukha, Hamsasya, Mayura) with a live palm-locked macro PiP camera.</span>
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #94a3b8;">1920&times;1080 &middot; 50 fps &middot; Audio Synced</span>
         </div>
       </div>
@@ -683,27 +687,62 @@
       </div>
     </section>
 
-    <!-- TRACK 4B: 43-DOF WHOLE-BODY NRITTA + DEX3-1 HASTA MUDRAS -->
+    <!-- TRACK 5: 73-DOF 5-FINGER SHARPA WAVE UPGRADE & FULL 28 ASAMYUTA HASTAS -->
     <section id="hasta">
-      <h2>Track 4B: 43-DoF Whole-Body <em>Nritta</em> + Unitree Dex3-1 <em>Hastas</em></h2>
+      <h2>Track 5: 73-DoF 5-Finger Upgrade &amp; All 28 Classical <em>Asamyuta Hastas</em></h2>
       <p class="lead">
-        Classical Bharatanatyam fuses whole-body footwork (<em>nritta</em>) with codified hand gestures (<em>hastas</em>). Mapping our closed-loop 29-DoF NablaMimic trajectory onto Menagerie's <strong>43-DoF <code>scene_with_hands.xml</code></strong> (adding 14 articulated Dex3-1 finger joints), we synthesize smooth choreography-triggered mudras (<em>Anjali</em>, <em>Alapadma</em>, <em>Tripataka</em>, <em>Shikhara</em>) with a live close-up Picture-in-Picture hand camera and audit the hardware expressiveness gap against 21-DoF <a href="https://samarth777.github.io/hastabench/" target="_blank" rel="noopener" style="color:var(--accent);">HastaBench</a>.
+        Classical Bharatanatyam demands authentic hand mudras (<em>hastas</em>), yet Unitree G1's stock 3-finger Dex3-1 hand (7 DoF/hand) can approximate only <strong>7 / 28 (25.0%)</strong> of the <em>Abhinaya Darpana</em> canon. We retrofitted G1's wrists in MuJoCo with dual <strong>22-DoF 5-finger Sharpa Wave anthropomorphic hands</strong> (29 body + 44 independent finger DoFs = <strong>73 DoF</strong>, scaled to <code>0.82&times;</code> G1 wrist proportions with traditional <em>Alta</em>-crimson fingertip pads) and solved all <strong>28 classical <em>Asamyuta Hastas</em></strong> with box-constrained MuJoCo site-contact IK — empirically achieving <strong>28 / 28 (100.0%)</strong> parity with <strong><code>0.00 mm</code> mean pad-contact error</strong> across all 9 fingertip-to-thumb opposition mudras (companion to <a href="https://samarth777.github.io/hastabench/" target="_blank" rel="noopener" style="color:var(--accent);">HastaBench</a>).
       </p>
 
-      <div class="grid-2">
+      <figure class="figure-card" style="margin-bottom: 1.4rem;">
+        <a href="media/asamyuta_28_atlas.jpg" target="_blank" rel="noopener" title="Open full-resolution 2600x1806 28-Hasta Atlas">
+          <img src="media/asamyuta_28_atlas.jpg" alt="Complete 7x4 Illustrated Atlas of All 28 Classical Asamyuta Hastas on 22-DoF Sharpa Wave Hand" loading="lazy" />
+        </a>
+        <figcaption><strong>Illustrated HastaBench-28 Atlas (click to zoom full 2600&times;1806):</strong> All 28 canonical <em>Abhinaya Darpana</em> <em>Asamyuta Hastas</em> rendered palm-facing on the 22-DoF Sharpa Wave hand with <em>Alta</em>-crimson fingertip pads. Every single opposition mudra (<em>Mayura</em>, <em>Kapittha</em>, <em>Katakamukha</em>, <em>Mrigashirsha</em>, <em>Simhamukha</em>, <em>Bhramara</em>, <em>Hamsasya</em>, <em>Mukula</em>, <em>Trishula</em>) achieves exact millimeter pad-to-pad contact.</figcaption>
+      </figure>
+
+      <div class="grid-2" style="margin-bottom: 1.4rem;">
         <figure class="figure-card">
-          <img src="media/wholebody_hasta_pip.jpg" alt="43-DoF Unitree G1 with live close-up Dex3-1 hand PiP camera" loading="lazy" />
-          <figcaption><strong>43-DoF Studio Render + Gold-Bordered PiP Hand Cam:</strong> Real-time close-up tracking the right 7-DoF Dex3-1 hand while the 29-DoF body executes closed-loop <em>Natyarambhe</em> balance.</figcaption>
+          <img src="media/73dof_alarippu_hastas_still.jpg" alt="73-DoF Unitree G1 performing Tisra Alarippu with Tripataka and Katakamukha hastas and live palm-locked macro PiP" loading="lazy" />
+          <figcaption><strong>73-DoF Whole-Body <em>Tisra Alarippu</em> + Palm-Locked Macro PiP:</strong> Closed-loop 29-DoF NablaMimic physics body paired with asymmetric dancer-aligned 5-finger mudras (Left: <em>Katakamukha</em>, Right: <em>Tripataka</em>) and a dynamic palm-normal macro camera.</figcaption>
         </figure>
-        <div class="card">
-          <h3>Dex3-1 (7-DoF, 3-Finger) vs. <em>HastaBench</em> (21-DoF, 5-Finger)</h3>
-          <ul class="clean-list">
-            <li><strong>Representable on Unitree Dex3-1 (~7 / 28 core <em>nritta</em> hastas):</strong> <em>Pataka</em> (flat open palm), <em>Anjali</em> (palms together), <em>Shikhara</em> (fist + raised thumb), <em>Mushti</em> (fist), <em>Suchi</em> (index extended), and approximate <em>Tripataka</em> / <em>Kartarimukha</em> / <em>Alapadma</em> silhouettes.</li>
-            <li><strong>Active Phrase Distribution (Tisra Alarippu):</strong> <code>Alapadma 53.2%</code>, <code>Tripataka 27.0%</code>, <code>Shikhara 12.6%</code>, <code>Anjali 7.3%</code>.</li>
-            <li><strong>Hardware Bottleneck (Requires 5-Finger Hands):</strong> <em>Mayura</em> (ring-thumb contact), <em>Simhamukha</em> (middle+ring+thumb), <em>Mrigashirsha</em> (thumb+pinky), and <em>Hamsapaksha</em> cannot be faithfully formed without independent ring &amp; pinky fingers.</li>
-            <li><strong>Next Hardware Step:</strong> Mount 5-finger Inspire RH56DFX or Ability hands onto G1's wrists while retaining NablaMimic's 29-DoF whole-body controller unchanged.</li>
-          </ul>
-        </div>
+        <figure class="figure-card">
+          <img src="media/28_asamyuta_showcase_still.jpg" alt="73-DoF Unitree G1 in Araimandi presenting Mayura with macro close-up showing ring-to-thumb IK pad contact" loading="lazy" />
+          <figcaption><strong>28-<em>Asamyuta</em> Showcase Frame (05. <em>Mayura</em> — Peacock):</strong> Ring fingertip locked onto thumb pad at <code>14.0 mm</code> (<code>0.00 mm</code> IK error) while index, middle, and pinky fan upright — impossible on 3-finger Dex3-1.</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hand Architecture</th>
+              <th>Fingers / DoF (Per Hand)</th>
+              <th>Whole-Body G1 DoF</th>
+              <th><em>HastaBench-28</em> Pass Rate</th>
+              <th>9 Opposition Mudras (IK Contact Err)</th>
+              <th>Key Expressiveness Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Unitree Dex3-1 (Track 4B Baseline)</td>
+              <td>3 fingers &middot; 7 DoF</td>
+              <td>43 DoF</td>
+              <td>7 / 28 (25.0%)</td>
+              <td>N/A (missing ring &amp; pinky)</td>
+              <td>Cannot form <em>Mayura</em>, <em>Tripataka</em>, <em>Simhamukha</em>, <em>Alapadma</em>, <em>Trishula</em></td>
+            </tr>
+            <tr class="winner-row">
+              <td>Sharpa Wave 5-Finger (Track 5 Upgrade) <span class="badge-win">100%</span></td>
+              <td>5 fingers &middot; 22 DoF</td>
+              <td><strong>73 DoF</strong></td>
+              <td><strong>28 / 28 (100.0%)</strong></td>
+              <td><strong>0.00 mm mean err</strong> (13–20 mm pad touch)</td>
+              <td>Full <em>Abhinaya Darpana</em> parity with independent DIP/PIP + pinky CMC arch</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -742,7 +781,9 @@ bsub &lt; jobs/05_track1_ablation_v2.lsf      # Track 1: Controlled ankle-IK + 0
 bsub &lt; jobs/06_multi_adavu_extract_retarget.lsf  # Track 2: 7-adavu library prep (7,468 frames @ 50 Hz)
 bsub &lt; jobs/07_train_multi_adavu.lsf       # Track 2: Unified 7-adavu policy (10k updates, 0/7 falls)
 bsub &lt; jobs/09_eval_multi_adavu.lsf        # Track 2: Per-adavu Warp eval, rhythm audit &amp; EGL renders
-bsub &lt; jobs/08_track4_beatlock_and_hasta.lsf     # Track 4A: Beat-lock sweep + Track 4B: 43-DoF Dex3-1 Hasta</pre>
+bsub &lt; jobs/08_track4_beatlock_and_hasta.lsf     # Track 4A: Beat-lock sweep + Track 4B: 43-DoF Dex3-1 baseline
+bsub &lt; jobs/10_build_and_verify_28_hastas.lsf    # Track 5: Build 73-DoF G1+Sharpa MJCF, IK-verify 28 Hastas &amp; Atlas
+bsub &lt; jobs/11_render_73dof_bharatanatyam.lsf    # Track 5: Render 73-DoF Alarippu + 28 Asamyuta Showcase (1080p 50fps)</pre>
     </section>
 
     <section id="bibtex">

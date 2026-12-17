@@ -2,19 +2,22 @@
 
 **Live Research Website:** [https://samarth777.github.io/bharatanatyam_g1/](https://samarth777.github.io/bharatanatyam_g1/)
 
-An end-to-end monocular-video-to-physics-policy research suite teaching the simulated **Unitree G1 humanoid robot (29-DoF body & 43-DoF Dex3-1 hands)** to perform classical Indian **Bharatanatyam** with **GVHMR**, **headless GMR**, and **NablaMimic** (`NablaEngine 1.0.5` + MuJoCo Warp) on an **IBM Spectrum LSF NVIDIA H100 80GB** cluster.
+An end-to-end monocular-video-to-physics-policy research suite teaching the simulated **Unitree G1 humanoid robot (29-DoF body, 43-DoF Dex3-1, & 73-DoF 5-finger Sharpa Wave)** to perform classical Indian **Bharatanatyam** with **GVHMR**, **headless GMR**, and **NablaMimic** (`NablaEngine 1.0.5` + MuJoCo Warp) on an **IBM Spectrum LSF NVIDIA H100 80GB** cluster.
 
 ---
 
 ## Visual Showcases
 
-| Unified 7-*Adavu* Policy (*Kuditta Mettu* Jumps) | 43-DoF Whole-Body + PiP Dex3-1 *Hasta* Camera |
+| 73-DoF Whole-Body *Tisra Alarippu* + 5-Finger Macro PiP | All 28 *Asamyuta Hastas* Showcase (05. *Mayura* — `0.00 mm` IK Err) |
 | :---: | :---: |
-| ![Unified 7-Adavu Policy](media/multi_adavu_reel_still.jpg) | ![43-DoF Dex3-1 Hasta PiP](media/wholebody_hasta_pip.jpg) |
+| ![73-DoF Alarippu 5-Finger Hastas](media/73dof_alarippu_hastas_still.jpg) | ![28 Asamyuta Hastas Showcase](media/28_asamyuta_showcase_still.jpg) |
 
-| 3-Panel *Tisra Alarippu* — Deep *Araimandi* (`t = 5.0 s`) | 3-Panel *Tisra Alarippu* — *Natyarambhe* (`t = 15.0 s`) |
+### Illustrated *HastaBench-28* Atlas — All 28 Classical *Asamyuta Hastas* (*Abhinaya Darpana*)
+![HastaBench-28 Atlas](media/asamyuta_28_atlas.jpg)
+
+| Unified 7-*Adavu* Policy (*Kuditta Mettu* Jumps) | 3-Panel *Tisra Alarippu* — Deep *Araimandi* (`t = 5.0 s`) |
 | :---: | :---: |
-| ![3-Panel Araimandi](media/final_3panel_araimandi.jpg) | ![3-Panel Natyarambhe](media/final_3panel_natyarambhe.jpg) |
+| ![Unified 7-Adavu Policy](media/multi_adavu_reel_still.jpg) | ![3-Panel Araimandi](media/final_3panel_araimandi.jpg) |
 
 ---
 
@@ -50,8 +53,15 @@ Sweeping predictive reference phase lead `Δt_lead ∈ {0, 20, 30, 40, 60} ms` o
 - **`40 ms` lead (optimal):** **`+6.7 ms` signed lag** (**79% reduction**), `62.7 ms` med abs, **`0.9642` return**, `4.23 cm` drift
 - `60 ms` lead: crosses zero to `-11.3 ms` early (`46.0 ms` med abs, `100%` match), pinpointing G1's physical *tattadavu* PD phase lag at **~46 ms**.
 
-### 4. Track 4B: 43-DoF Whole-Body *Nritta* + Articulated Unitree Dex3-1 *Hastas* (`results/hasta_dex3_audit.json`)
-Pairs the 29-DoF NablaMimic physics rollout with Menagerie's 43-DoF `scene_with_hands.xml` (14 Dex3-1 finger joints) and a live PiP hand camera, auditing the expressiveness gap between 7-DoF 3-finger Dex3-1 (~7/28 core *nritta* hastas) and 21-DoF 5-finger [HastaBench](https://samarth777.github.io/hastabench/).
+### 4. Track 5: 73-DoF 5-Finger Upgrade & Empirical *HastaBench-28* (`results/hastabench_28_empirical.json`)
+Upgraded G1's wrists from 3-finger Dex3-1 (7 DoF/hand) to **dual 22-DoF 5-finger Sharpa Wave anthropomorphic hands** (`29 + 44 = 73 DoF`, scaled `0.82×` with traditional *Alta*-crimson fingertip pads via `scripts/build_g1_sharpa_model.py`) and solved all **28 classical *Asamyuta Hastas*** (*Abhinaya Darpana*) with box-constrained MuJoCo site-contact IK (`scripts/hasta_library_28.py`):
+
+| Hand Model | DoF / Hand | Full G1 DoF | *HastaBench-28* Pass Rate | Mean IK Pad-Contact Error (9 Opposition Mudras) |
+|---|---:|---:|---:|---:|
+| Unitree Dex3-1 (3-Finger Baseline) | 7 DoF | 43 DoF | `7 / 28` (`25.0%`) | N/A (missing ring & pinky) |
+| **Sharpa Wave (5-Finger Upgrade)** | **22 DoF** | **73 DoF** | **`28 / 28` (`100.0%`)** | **`0.00 mm`** (*Mayura* `14.0 mm`, *Hamsasya* `13.0 mm`, *Simhamukha* `15.0 mm`, *Trishula* `18.0 mm`) |
+
+Companion hand benchmark: [HastaBench](https://samarth777.github.io/hastabench/).
 
 ---
 

@@ -1,0 +1,38 @@
+#!/bin/bash
+#BSUB -J natya_73dof_render
+#BSUB -q normal
+#BSUB -n 8
+#BSUB -M 32
+#BSUB -W 00:30
+#BSUB -gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"
+#BSUB -R "select[hname!='cccxc712' && hname!='cccxc709'] span[hosts=1]"
+#BSUB -oo /u/samarth0710/bharatanatyam_g1/logs/11_73dof_render.%J.out
+#BSUB -eo /u/samarth0710/bharatanatyam_g1/logs/11_73dof_render.%J.err
+
+set -euo pipefail
+source /u/samarth0710/bharatanatyam_g1/env/cluster_env.sh
+cd "$WORK_DIR"
+
+echo "=== Job $LSB_JOBID on $(hostname) ==="
+# 1. Re-run polished 28-Hasta IK audit & atlas
+"$WORK_DIR/venvs/gmr/bin/python" scripts/hasta_library_28.py
+
+# 2. Render both 73-DoF 5-finger 1080p 50fps videos (Tisra Alarippu + 28 Asamyuta Showcase)
+"$WORK_DIR/venvs/gmr/bin/python" scripts/render_73dof_bharatanatyam.py
+
+# 3. Mux 73-DoF Tisra Alarippu with original padded lossless audio (exact 1:1 sync!)
+"$WORK_DIR/tools/bin/ffmpeg" -y \
+  -i "$WORK_DIR/work/05_73dof_alarippu_raw.mp4" \
+  -i "$WORK_DIR/work/audio_padded.wav" \
+  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
+  "$WORK_DIR/outputs/05_73dof_tisra_alarippu_hastas.mp4"
+
+cp "$WORK_DIR/outputs/05_73dof_tisra_alarippu_hastas.mp4" "$WORK_DIR/site/media/73dof_alarippu_hastas.mp4"
+
+ls -lh "$WORK_DIR/outputs/05_73dof_tisra_alarippu_hastas.mp4" \
+       "$WORK_DIR/outputs/06_28_asamyuta_hastas_showcase.mp4" \
+       "$WORK_DIR/media/asamyuta_28_atlas.jpg" \
+       "$WORK_DIR/media/73dof_alarippu_hastas_still.jpg" \
+       "$WORK_DIR/media/28_asamyuta_showcase_still.jpg"
+
+echo "=== DONE 73-DoF 5-Finger Bharatanatyam Renders ==="
