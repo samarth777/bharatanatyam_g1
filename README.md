@@ -8,9 +8,9 @@ An end-to-end monocular-video-to-physics-policy research suite teaching the simu
 
 ## Visual Showcases
 
-| 73-DoF Whole-Body *Tisra Alarippu* + 5-Finger Macro PiP | All 28 *Asamyuta Hastas* Showcase (05. *Mayura* — `0.00 mm` IK Err) |
+| 73-DoF *Tisra Alarippu* vs. Human Dancer (Side-by-Side + Macro PiP) | All 28 *Asamyuta Hastas* Showcase (05. *Mayura* — `0.00 mm` IK Err) |
 | :---: | :---: |
-| ![73-DoF Alarippu 5-Finger Hastas](media/73dof_alarippu_hastas_still.jpg) | ![28 Asamyuta Hastas Showcase](media/28_asamyuta_showcase_still.jpg) |
+| ![73-DoF Alarippu Side-by-Side](media/73dof_alarippu_sidebyside_still.jpg) | ![28 Asamyuta Hastas Showcase](media/28_asamyuta_showcase_still.jpg) |
 
 ### Illustrated *HastaBench-28* Atlas — All 28 Classical *Asamyuta Hastas* (*Abhinaya Darpana*)
 ![HastaBench-28 Atlas](media/asamyuta_28_atlas.jpg)
