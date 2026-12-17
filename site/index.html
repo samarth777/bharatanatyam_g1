@@ -465,7 +465,7 @@
         <a href="https://github.com/samarth777" target="_blank" rel="noopener">Samarth</a>
       </div>
       <div class="affil">
-        Trained on NVIDIA H100 80GB (IBM Spectrum LSF) &middot; Deterministic MuJoCo Warp evaluation (<code>lafan1_nominal_origin</code>)
+        Trained on NVIDIA H100 80GB GPU cluster &middot; Deterministic MuJoCo Warp evaluation (<code>lafan1_nominal_origin</code>)
       </div>
 
       <div class="btn-row">
@@ -811,58 +811,70 @@
     <!-- 04 · HAND ARTICULATION -->
     <section id="hastas">
       <div class="kicker">04 &middot; Hand Articulation</div>
-      <h2>73-DoF 5-Finger Upgrade &amp; All 28 Classical <em>Asamyuta Hastas</em></h2>
+      <h2>Scaling Wrist &amp; Hand DoFs: 29 &rarr; 43 &rarr; 73 DoF &amp; All 28 <em>Asamyuta Hastas</em></h2>
       <p class="lead">
-        Unitree G1's stock 3-finger Dex3-1 hand (7 DoF/hand) can approximate only <strong>7 / 28 (25.0%)</strong> of the classical <em>Abhinaya Darpana</em> mudra canon. Retrofitting G1's wrists in MuJoCo with dual <strong>22-DoF 5-finger Sharpa Wave anthropomorphic hands</strong> (29 body + 44 finger = <strong>73 DoF</strong>, scaled <code>0.82&times;</code> with traditional <em>Alta</em>-crimson fingertip pads) and solving all 28 mudras via box-constrained site-contact IK achieves <strong>28 / 28 (100%) parity</strong> with <strong><code>0.00 mm</code> mean contact error</strong> across all 9 opposition mudras.
+        Classical Bharatanatyam fuses whole-body footwork with codified 5-finger hand mudras (<em>hastas</em>). Comparing three wrist hardware tiers on the <strong>exact same closed-loop <em>Tisra Alarippu</em> rollout</strong> reveals why higher hand DoFs are essential: stock rigid wrists express <strong>0 / 28</strong> mudras, Unitree's 3-finger Dex3-1 (<code>+14</code> DoF) reaches <strong>7 / 28 (25%)</strong>, and retrofitting dual 22-DoF 5-finger Sharpa Wave hands (<code>+44</code> DoF = <strong>73 DoF</strong>, <em>Alta</em>-crimson pads) achieves <strong>28 / 28 (100%)</strong> with <strong><code>0.00 mm</code> mean IK pad-contact error</strong>.
       </p>
 
+      <!-- 3-TAB HAND ARTICULATION VIDEO SHOWCASE -->
       <div class="video-shell">
         <div class="video-bar">
           <div class="video-bar-title">
             <span class="live-dot"></span>
-            All 28 Classical <em>Asamyuta Hastas</em> (<em>Abhinaya Darpana</em> Showcase)
+            Hand Articulation Showcases
           </div>
-          <span class="meta-tag">73-DoF G1 in Araimandi + Orbiting Palmar Macro</span>
+          <div class="pill-toggle" role="tablist" aria-label="Hand articulation video switcher">
+            <button class="pill-btn active" data-target="hand" data-src="media/3tier_wrist_comparison.mp4" data-poster="media/3tier_wrist_comparison_still.jpg" data-cap="<strong>Synchronized 3-Tier Wrist Comparison (29 vs. 43 vs. 73 DoF):</strong> Same closed-loop NablaMimic dance played frame-for-frame across Static Rubber Wrists (0/28 hastas), 3-Finger Unitree Dex3-1 (7/28, 25%), and 5-Finger Sharpa Wave (28/28, 100%) with live macro PiP cameras.">
+              3-Tier Comparison (29 / 43 / 73 DoF)
+            </button>
+            <button class="pill-btn" data-target="hand" data-src="media/28_asamyuta_showcase.mp4" data-poster="media/28_asamyuta_showcase_still.jpg" data-cap="<strong>All 28 Classical Asamyuta Hastas (73-DoF 5-Finger Showcase):</strong> G1 in <em>Araimandi</em> paired with an orbiting palmar macro camera smoothly cycling from 01. <em>Pataka</em> through 28. <em>Trishula</em> with live IK pad-contact readouts.">
+              All 28 Asamyuta Hastas (5-Finger)
+            </button>
+            <button class="pill-btn" data-target="hand" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>43-DoF Unitree Dex3-1 (3-Finger) Showcase + Close-Up PiP:</strong> Full 3-finger Dex3-1 rollout (14 finger DoFs) demonstrating basic silhouettes (<em>Pataka</em>, <em>Shikhara</em>, <em>Anjali</em>) alongside the physical expressiveness limit without ring &amp; pinky fingers.">
+              43-DoF 3-Finger Dex3-1 + PiP
+            </button>
+          </div>
         </div>
-        <video controls playsinline preload="metadata" poster="media/28_asamyuta_showcase_still.jpg">
-          <source src="media/28_asamyuta_showcase.mp4" type="video/mp4" />
+        <video id="hand-video" controls playsinline preload="metadata" poster="media/3tier_wrist_comparison_still.jpg">
+          <source src="media/3tier_wrist_comparison.mp4" type="video/mp4" />
         </video>
         <div class="video-caption">
-          <span><strong>Complete 28-Mudra Canon:</strong> Smooth transitions from 01. <em>Pataka</em> through 28. <em>Trishula</em> with live 5F vs. Dex3-1 feasibility badges and real-time IK fingertip pad-contact readouts.</span>
-          <span class="meta-tag">1080p &middot; 50 fps</span>
+          <span id="hand-cap"><strong>Synchronized 3-Tier Wrist Comparison (29 vs. 43 vs. 73 DoF):</strong> Same closed-loop NablaMimic dance played frame-for-frame across Static Rubber Wrists (0/28 hastas), 3-Finger Unitree Dex3-1 (7/28, 25%), and 5-Finger Sharpa Wave (28/28, 100%) with live macro PiP cameras.</span>
+          <span class="meta-tag">1080p &middot; 50 fps &middot; Audio Synced</span>
         </div>
       </div>
 
-      <figure class="figure-card">
-        <a href="media/asamyuta_28_atlas.jpg" target="_blank" rel="noopener" title="Open full-resolution 2600x1806 28-Hasta Atlas">
-          <img src="media/asamyuta_28_atlas.jpg" alt="Complete 7x4 Illustrated Atlas of All 28 Classical Asamyuta Hastas on 22-DoF Sharpa Wave Hand" loading="lazy" />
-        </a>
-        <figcaption><strong>Illustrated HastaBench-28 Atlas (click to zoom full 2600&times;1806):</strong> All 28 canonical <em>Asamyuta Hastas</em> rendered palm-facing on the 22-DoF Sharpa Wave hand. All 9 fingertip-to-thumb opposition mudras (<em>Mayura</em>, <em>Kapittha</em>, <em>Katakamukha</em>, <em>Mrigashirsha</em>, <em>Simhamukha</em>, <em>Bhramara</em>, <em>Hamsasya</em>, <em>Mukula</em>, <em>Trishula</em>) converge to exact millimeter pad contact (<code>0.00 mm</code> mean error).</figcaption>
-      </figure>
-
-      <div class="table-wrap" style="margin-bottom:0;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Hand Architecture</th>
+              <th>Wrist / Hand Hardware Tier</th>
               <th>Fingers / DoF (Per Hand)</th>
               <th>Full G1 DoF</th>
               <th><em>HastaBench-28</em> Pass</th>
               <th>9 Opposition Mudras (IK Err)</th>
-              <th>Expressiveness Verdict</th>
+              <th>Bharatanatyam Expressiveness Verdict</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Unitree Dex3-1 (Stock Baseline)</td>
+              <td>Tier 1 &middot; Stock Rigid Rubber Wrists</td>
+              <td>Static stub &middot; 0 DoF</td>
+              <td>29 DoF</td>
+              <td>0 / 28 (0.0%)</td>
+              <td>N/A (no fingers)</td>
+              <td>Whole-body <em>nritta</em> balance only; zero hand mudra articulation</td>
+            </tr>
+            <tr>
+              <td>Tier 2 &middot; Unitree Dex3-1 (3-Finger)</td>
               <td>3 fingers &middot; 7 DoF</td>
               <td>43 DoF</td>
               <td>7 / 28 (25.0%)</td>
               <td>N/A (no ring / pinky)</td>
-              <td>Cannot form <em>Mayura</em>, <em>Tripataka</em>, <em>Simhamukha</em>, <em>Alapadma</em>, <em>Trishula</em></td>
+              <td>Captures <em>Pataka</em>, <em>Mushti</em>, <em>Shikhara</em>, <em>Suchi</em>; cannot form <em>Mayura</em>, <em>Tripataka</em>, <em>Alapadma</em></td>
             </tr>
             <tr class="winner-row">
-              <td>Sharpa Wave 5-Finger Upgrade <span class="badge">100%</span></td>
+              <td>Tier 3 &middot; Sharpa Wave (5-Finger) <span class="badge">100%</span></td>
               <td>5 fingers &middot; 22 DoF</td>
               <td><strong>73 DoF</strong></td>
               <td><strong>28 / 28 (100.0%)</strong></td>
@@ -872,6 +884,13 @@
           </tbody>
         </table>
       </div>
+
+      <figure class="figure-card" style="margin-bottom:0;">
+        <a href="media/asamyuta_28_atlas.jpg" target="_blank" rel="noopener" title="Open full-resolution 2600x1806 28-Hasta Atlas">
+          <img src="media/asamyuta_28_atlas.jpg" alt="Complete 7x4 Illustrated Atlas of All 28 Classical Asamyuta Hastas on 22-DoF Sharpa Wave Hand" loading="lazy" />
+        </a>
+        <figcaption><strong>Illustrated HastaBench-28 Atlas (click to zoom full 2600&times;1806):</strong> All 28 canonical <em>Asamyuta Hastas</em> rendered palm-facing on the 22-DoF Sharpa Wave hand with <em>Alta</em>-crimson fingertip pads. All 9 fingertip-to-thumb opposition mudras (<em>Mayura</em>, <em>Kapittha</em>, <em>Katakamukha</em>, <em>Mrigashirsha</em>, <em>Simhamukha</em>, <em>Bhramara</em>, <em>Hamsasya</em>, <em>Mukula</em>, <em>Trishula</em>) converge to exact millimeter pad contact (<code>0.00 mm</code> mean error).</figcaption>
+      </figure>
     </section>
 
     <!-- 05 · BIOMECHANICS, ABLATIONS & EARLIER BASELINES (CLEAN 3-TAB VIEW) -->
@@ -979,17 +998,14 @@
         </div>
       </div>
 
-      <!-- TAB C: EARLIER & DIAGNOSTIC VIDEOS -->
+      <!-- TAB C: PIPELINE VERIFICATION VIDEOS -->
       <div id="pane-baselines" class="sec-pane">
         <div class="video-shell" style="margin-bottom: 0;">
           <div class="video-bar">
-            <div class="video-bar-title">Pipeline Verification &amp; Earlier Baselines</div>
+            <div class="video-bar-title">Pipeline Verification &amp; Diagnostic Videos</div>
             <div class="pill-toggle" role="tablist">
               <button class="pill-btn active" data-target="base" data-src="media/final_3panel.mp4" data-poster="media/final_3panel_araimandi.jpg" data-cap="<strong>3-Panel Tisra Alarippu Comparison:</strong> Original Dancer | Retargeted G1 Kinematic Reference | Winning 29-DoF Seed 2 Physics Policy in MuJoCo Warp (0 falls, 0.9638 return).">
                 3-Panel Comparison
-              </button>
-              <button class="pill-btn" data-target="base" data-src="media/wholebody_hasta.mp4" data-poster="media/wholebody_hasta_pip.jpg" data-cap="<strong>43-DoF Unitree Dex3-1 (3-Finger) Baseline:</strong> Earlier 3-finger hand baseline illustrating why upgrading to 5-finger Sharpa Wave hands was required for full 28-hasta fidelity.">
-                43-DoF Dex3-1 Baseline
               </button>
               <button class="pill-btn" data-target="base" data-src="media/kinematic_preview.mp4" data-poster="media/preview_araimandi.jpg" data-cap="<strong>Kinematic Retargeting Verification:</strong> Pre-training check verifying headless GMR retargeting, Savitzky-Golay smoothing, 2% joint-limit clamping, FK floor snapping, and 1.0 s Samapada ramp.">
                 Kinematic Preview
@@ -1022,7 +1038,7 @@
       </div>
 
       <div class="code-header">
-        <span style="font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);">IBM Spectrum LSF Quickstart (NVIDIA H100 80GB)</span>
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);">GPU Cluster Quickstart (NVIDIA H100 80GB)</span>
         <button class="copy-btn" data-copy="repro-code">Copy Commands</button>
       </div>
       <pre id="repro-code">git clone https://github.com/samarth777/bharatanatyam_g1.git

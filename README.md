@@ -2,7 +2,7 @@
 
 **Live Research Website:** [https://samarth777.github.io/bharatanatyam_g1/](https://samarth777.github.io/bharatanatyam_g1/)
 
-An end-to-end monocular-video-to-physics-policy research suite teaching the simulated **Unitree G1 humanoid robot (29-DoF body, 43-DoF Dex3-1, & 73-DoF 5-finger Sharpa Wave)** to perform classical Indian **Bharatanatyam** with **GVHMR**, **headless GMR**, and **NablaMimic** (`NablaEngine 1.0.5` + MuJoCo Warp) on an **IBM Spectrum LSF NVIDIA H100 80GB** cluster.
+An end-to-end monocular-video-to-physics-policy research suite teaching the simulated **Unitree G1 humanoid robot (29-DoF body, 43-DoF Dex3-1, & 73-DoF 5-finger Sharpa Wave)** to perform classical Indian **Bharatanatyam** with **GVHMR**, **headless GMR**, and **NablaMimic** (`NablaEngine 1.0.5` + MuJoCo Warp) on an **NVIDIA H100 80GB** GPU cluster.
 
 ---
 
@@ -11,6 +11,9 @@ An end-to-end monocular-video-to-physics-policy research suite teaching the simu
 | 73-DoF *Tisra Alarippu* vs. Human Dancer (Side-by-Side + Macro PiP) | All 28 *Asamyuta Hastas* Showcase (05. *Mayura* — `0.00 mm` IK Err) |
 | :---: | :---: |
 | ![73-DoF Alarippu Side-by-Side](media/73dof_alarippu_sidebyside_still.jpg) | ![28 Asamyuta Hastas Showcase](media/28_asamyuta_showcase_still.jpg) |
+
+### 3-Tier Hand Expressiveness Scaling (`29 DoF` vs. `43 DoF` vs. `73 DoF`)
+![3-Tier Wrist Comparison](media/3tier_wrist_comparison_still.jpg)
 
 ### Illustrated *HastaBench-28* Atlas — All 28 Classical *Asamyuta Hastas* (*Abhinaya Darpana*)
 ![HastaBench-28 Atlas](media/asamyuta_28_atlas.jpg)
@@ -65,5 +68,5 @@ Companion hand benchmark: [HastaBench](https://samarth777.github.io/hastabench/)
 
 ---
 
-## Reproducing (IBM Spectrum LSF on H100)
+## Reproducing (NVIDIA H100 80GB Cluster)
 See [docs/PIPELINE.md](docs/PIPELINE.md), [docs/BIOMECHANICS.md](docs/BIOMECHANICS.md), and `jobs/*.lsf` for the complete cluster-native workflow.

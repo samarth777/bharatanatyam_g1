@@ -1,6 +1,6 @@
 # Technical Pipeline Specification
 
-This document records the exact coordinate conventions, file schemas, timestamp arithmetic, and IBM Spectrum LSF cluster engineering decisions verified directly from upstream source code (`NablaMimic`/`nablapo==0.1.0`, `NablaEngine==1.0.5`, `GMR`, `GVHMR`).
+This document records the exact coordinate conventions, file schemas, timestamp arithmetic, and H100 GPU cluster engineering decisions verified directly from upstream source code (`NablaMimic`/`nablapo==0.1.0`, `NablaEngine==1.0.5`, `GMR`, `GVHMR`).
 
 ## 1. End-to-End Architecture
 
@@ -47,7 +47,7 @@ Verified identical across `GMR` (`g1_mocap_29dof.xml`) and `NablaMimic` (`mjlab_
    - Fixes upstream `gvhmr_to_robot.py` off-by-one loop bug (`i = 0; while True: i += 1`) that silently dropped frame 0.
    - Estimates dancer height directly from the standing neutral SMPL-X mesh (`1.628 m` vs GMR heuristic `1.557 m`).
 
-## 3. IBM Spectrum LSF H100 Cluster Engineering
+## 3. H100 GPU Cluster Engineering
 
 - **Queue & GPU pin:** `-q normal`, `-gpu "num=1:mode=exclusive_process:j_exclusive=yes:gmodel=NVIDIAH10080GBHBM3"`.
 - **Memory units:** `LSF_UNIT_FOR_LIMITS=GB` (`rusage[mem=64]` = 64 GB).
